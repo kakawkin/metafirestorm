@@ -1,0 +1,326 @@
+// Top-level App
+const { useState, useEffect } = React;
+const DEFAULT_PALETTE = {brightness:18, contrast:84, red:0, green:0, blue:0, whiteColor:'#FFFFFF', whiteAmount:15, mixColor:'#000000', mixAmount:50};
+
+function colorToRgb(color){
+  const hex = String(color || '#000000').replace('#', '');
+  const normalized = hex.length === 3 ? hex.split('').map(ch => ch + ch).join('') : hex;
+  const value = parseInt(normalized, 16);
+  return Number.isFinite(value)
+    ? {r:(value >> 16) & 255, g:(value >> 8) & 255, b:value & 255}
+    : {r:0, g:0, b:0};
+}
+
+function rgbToHex({r,g,b}){
+  return '#' + [r,g,b].map(value => Math.round(Math.max(0, Math.min(255, value))).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+function tuneClassColor(baseColor, settings){
+  const base = colorToRgb(baseColor);
+  const contrast = Number(settings.contrast) / 100;
+  let rgb = {
+    r: ((base.r + Number(settings.red) + Number(settings.brightness) - 128) * contrast) + 128,
+    g: ((base.g + Number(settings.green) + Number(settings.brightness) - 128) * contrast) + 128,
+    b: ((base.b + Number(settings.blue) + Number(settings.brightness) - 128) * contrast) + 128,
+  };
+  const tint = colorToRgb(settings.whiteColor);
+  const whiteAmount = Number(settings.whiteAmount) / 100;
+  rgb = {r:rgb.r * (1-whiteAmount) + tint.r * whiteAmount, g:rgb.g * (1-whiteAmount) + tint.g * whiteAmount, b:rgb.b * (1-whiteAmount) + tint.b * whiteAmount};
+  const mix = colorToRgb(settings.mixColor);
+  const mixAmount = Number(settings.mixAmount) / 100;
+  rgb = {r:rgb.r * (1-mixAmount) + mix.r * mixAmount, g:rgb.g * (1-mixAmount) + mix.g * mixAmount, b:rgb.b * (1-mixAmount) + mix.b * mixAmount};
+  return rgbToHex(rgb);
+}
+
+function App(){
+  const { CLASSES, RAID_BOSSES, MPLUS_DUNGEONS, apiPlayers, apiStats, normalizePlayer } = window.FIRESTORM;
+  const { FeedbackModal } = window.FEEDBACK;
+  const { DonateModal } = window.DONATE;
+  const normalizeMode = (value) => value === 'mplus' ? 'mplus' : 'raid';
+
+  // helper: безопасное чтение localStorage
+  const loadPref = (key, fallback) => {
+    try { const v = localStorage.getItem(key); return v != null ? v : fallback; }
+    catch(e) { return fallback; }
+  };
+
+  // ── GitHub Pages base path (repo name) ───────────────────────────────
+  const BASE_PATH = (function(){
+    if (window.location.hostname.indexOf('github.io') !== -1) {
+      const parts = window.location.pathname.split('/').filter(Boolean);
+      if (parts.length > 0) return parts[0];
+    }
+    return '';
+  })();
+
+  // ── Парсинг pretty pathname → состояние ────────────────────────────────
+  function parsePath(path) {
+    const clean = path.replace(/^\/|\/$/g, '');
+    let parts = clean.split('/').filter(Boolean);
+    // Убираем base path (repo name) на GitHub Pages
+    if (BASE_PATH && parts[0] === BASE_PATH) {
+      parts = parts.slice(1);
+    }
+    if (!parts.length) return {};
+    if (parts[0] === 'about') return { section: 'about' };
+
+
+    if (parts[0] === 'rankings' && parts.length >= 5) {
+      const seg = parts[2] === 'all' ? '0' : parts[2];
+      return {
+        section: 'rankings',
+        mode: parts[1],
+        segment: seg,
+        classId: parts[3],
+        specId: parts[4],
+        tab: parts[5] === 'stats' ? 'stats' : 'stats'
+      };
+    }
+
+    return {};
+  }
+
+  const urlParsed = parsePath(window.location.pathname);
+
+  const initialMode = normalizeMode(urlParsed.mode || loadPref('firestorm-mode', 'raid'));
+  const initialSection = (() => {
+    const s = urlParsed.section || loadPref('firestorm-section', 'rankings');
+    return s === 'about' ? s : 'rankings';
+  })();
+
+  const [section, setSection] = useState(initialSection);
+  const [mode, setMode] = useState(initialMode);
+  const [segment, setSegment] = useState(() => {
+    const list = (initialMode === 'mplus') ? MPLUS_DUNGEONS : RAID_BOSSES;
+    // segment НЕ сохраняется в localStorage — всегда "Общее" по умолчанию
+    if (urlParsed.segment != null) {
+      const found = list.find(x => String(x.id) === String(urlParsed.segment));
+      if (found) return found.id;
+    }
+    return list[0].id; // всегда "Общее" (id='0')
+  });
+  const [classId, setClassId] = useState(() => urlParsed.classId || loadPref('firestorm-class', 'deathknight'));
+  const [specId, setSpecId]   = useState(() => urlParsed.specId || loadPref('firestorm-spec', 'frost'));
+  const [healMetric, setHealMetric] = useState('hps');
+  const [heroTree, setHeroTree] = useState(null);
+
+  const cls = CLASSES.find(c=>c.id===classId) || CLASSES[0];
+  const paletteColor = tuneClassColor(cls.color, DEFAULT_PALETTE);
+  const specObj = cls && cls.specs && cls.specs.find(s=>s.id===specId);
+  const isMplusHealer = mode === 'mplus' && !!(specObj && specObj.role === 'heal');
+  const effectiveMetric = (specObj && specObj.role === 'heal')
+    ? (mode === 'mplus' ? healMetric : 'hps')
+    : 'dps';
+
+  const handleSetMode = (m) => { setHealMetric('hps'); setMode(m); };
+  const handleSetClass = (c) => { setHealMetric('hps'); setHeroTree(null); setClassId(c); };
+  const handleSetSpec = (s) => { setHealMetric('hps'); setHeroTree(null); setSpecId(s); };
+
+  // Модальные окна
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [donateOpen, setDonateOpen] = useState(false);
+
+  // ── Синхронизация состояния → pretty URL ───────────────────────────────
+  useEffect(() => {
+    let path = '/';
+    if (section === 'rankings') {
+      const seg = segment === '0' || segment === 0 ? 'all' : String(segment);
+      path = `/rankings/${mode}/${seg}/${classId}/${specId}/stats`;
+    } else if (section === 'about') path = '/about';
+    const fullPath = BASE_PATH ? `/${BASE_PATH}${path}` : path;
+    if (window.location.pathname !== fullPath) {
+      history.replaceState(null, '', fullPath);
+    }
+  }, [section, mode, segment, classId, specId]);
+
+  // ── Синхронизация состояния → localStorage (fallback) ───────────────────
+  useEffect(() => { try { localStorage.setItem('firestorm-section', section); } catch (e) {} }, [section]);
+  useEffect(() => { try { localStorage.setItem('firestorm-mode', normalizeMode(mode)); } catch (e) {} }, [mode]);
+  // segment НЕ сохраняется в localStorage (сбрасывается при перезагрузке / переключении табов)
+  useEffect(() => { try { localStorage.setItem('firestorm-class', classId); } catch (e) {} }, [classId]);
+  useEffect(() => { try { localStorage.setItem('firestorm-spec', specId); } catch (e) {} }, [specId]);
+
+  const [stats, setStats] = useState(null);
+  const [aboutHtml, setAboutHtml] = useState('');
+  const [aboutLoading, setAboutLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [isMock, setIsMock] = useState(false);
+
+  // fetch individual players for the leaderboard table
+  const [players, setPlayers] = useState([]);
+  const [playersLoading, setPlayersLoading] = useState(false);
+
+  useEffect(() => {
+    if (section !== 'about') return;
+    let cancel = false;
+    setAboutLoading(true);
+    const aboutPath = `${BASE_PATH ? `/${BASE_PATH}` : ''}/about.md`;
+    fetch(aboutPath)
+      .then(response => {
+        if (!response.ok) throw new Error('Не удалось загрузить about.md');
+        return response.text();
+      })
+      .then(markdown => {
+        if (!cancel) setAboutHtml(window.marked ? window.marked.parse(markdown) : markdown);
+      })
+      .catch(() => {
+        if (!cancel) setAboutHtml('<h1>О сайте</h1><p>Не удалось загрузить описание сайта.</p>');
+      })
+      .finally(() => { if (!cancel) setAboutLoading(false); });
+    return () => { cancel = true; };
+  }, [section, BASE_PATH]);
+
+  // when mode flips, reset segment to first of that mode's list
+  // ВАЖНО: при первой загрузке этот эффект не должен затирать восстановленный segment.
+  // Используем ref-флаг "первого рендера".
+  const isFirstModeChange = React.useRef(true);
+  useEffect(()=>{
+    if(isFirstModeChange.current){
+      isFirstModeChange.current = false;
+      return;  // не трогаем segment при первом рендере
+    }
+    setSegment(mode==='raid' ? RAID_BOSSES[0].id : MPLUS_DUNGEONS[0].id);
+  }, [mode]);
+
+
+  // При возвращении в раздел "Рейтинги" из другой секции — тоже сбрасываем на "Общее"
+  const isFirstSectionChange = React.useRef(true);
+  const prevSection = React.useRef(section);
+  useEffect(() => {
+    if (isFirstSectionChange.current) {
+      isFirstSectionChange.current = false;
+      prevSection.current = section;
+      return;
+    }
+    const wasOther = prevSection.current !== 'rankings';
+    const isRankings = section === 'rankings';
+    prevSection.current = section;
+    if (wasOther && isRankings) {
+      setSegment(mode==='raid' ? RAID_BOSSES[0].id : MPLUS_DUNGEONS[0].id);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section]);
+
+  // fetch stats (агрегированные данные с бэкенда)
+  useEffect(()=>{
+    if(section !== 'rankings') return;
+    let cancel = false;
+    setLoading(true);
+    apiStats({mode, segment, classId, specId, metric: effectiveMetric, heroTree}).then(res=>{
+      if(cancel) return;
+      if(res.ok){
+        setIsMock(false);
+        if(res.data && res.data.heroTreeCounts && (heroTree == null || res.data.count === 0)) {
+          const bestCount = Object.entries(res.data.heroTreeCounts).reduce(
+            (best, entry) => Number(entry[1]) > (best ? best.count : 0)
+              ? { id: Number(entry[0]), count: Number(entry[1]) }
+              : best,
+            null
+          );
+          if(bestCount && bestCount.count > 0 && bestCount.id !== heroTree) {
+            setHeroTree(bestCount.id);
+            return;
+          }
+        }
+        setStats(res.data);
+      } else {
+        // Fallback если /api/stats не работает (старый бэкенд или ошибка)
+        setIsMock(true);
+        setStats(null);
+      }
+      setLoading(false);
+    });
+    return ()=>{ cancel = true; };
+  }, [section, mode, segment, classId, specId, effectiveMetric, heroTree]);
+
+  // fetch individual players (top-200 for the leaderboard)
+  useEffect(()=>{
+    if(section !== 'rankings') return;
+    let cancel = false;
+    setPlayersLoading(true);
+    apiPlayers({mode, segment, classId, specId, metric: effectiveMetric, limit: 200}).then(res=>{
+      if(cancel) return;
+      if(res.ok){
+        const normalized = (res.data || []).map(normalizePlayer);
+        setPlayers(normalized);
+      } else {
+        setPlayers([]);
+      }
+      setPlayersLoading(false);
+    });
+    return ()=>{ cancel = true; };
+  }, [section, mode, segment, classId, specId, effectiveMetric]);
+
+  return (
+    <div className={`firestorm-app class-theme-${classId}`} style={{'--class-color': paletteColor}}>
+      <header className="fs-header">
+        <div className="fs-header-inner">
+          <img src="logo.png" alt="Firestorm" className="fs-logo"/>
+          <nav className="fs-nav">
+            <a className={`fs-nav-link ${section==='rankings'?'on':''}`} onClick={e=>{e.preventDefault(); setSection('rankings');}} href="#">Рейтинги</a>
+            <a className={`fs-nav-link ${section==='about'?'on':''}`} onClick={e=>{e.preventDefault(); setSection('about');}} href="#">О сайте</a>
+          </nav>
+          <div className="fs-header-actions">
+            <button className="donate-trigger" onClick={() => setDonateOpen(true)}>💰 Поддержать автора</button>
+            <button className="feedback-trigger" onClick={() => setFeedbackOpen(true)}>
+              💬 Обратная связь
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="fs-main">
+        {section === 'rankings' && (
+          <>
+            <window.PICKERS.ModePicker
+              mode={mode} setMode={handleSetMode}
+              segment={segment} setSegment={setSegment}/>
+            <window.PICKERS.ClassSpecPicker
+              classId={classId} specId={specId}
+              setClass={handleSetClass} setSpec={handleSetSpec}/>
+            
+            {loading ? (
+              <div className="fs-loading">Загрузка статистики…</div>
+            ) : (
+              <window.STATS.StatsBlock 
+                stats={stats}
+                statsOffline={isMock}
+                players={players} 
+                playersLoading={playersLoading} 
+                classColor={paletteColor}
+                classId={classId}
+                specId={specId}
+                selectedHeroTree={heroTree}
+                onHeroTreeChange={setHeroTree}
+                showHealMetric={isMplusHealer}
+                healMetric={healMetric}
+                onHealMetricChange={setHealMetric}
+              />
+            )}
+          </>
+        )}
+        {section === 'about' && (
+          <section className="guide-content about-page">
+            {aboutLoading
+              ? <div className="fs-loading">Загрузка…</div>
+              : <div dangerouslySetInnerHTML={{ __html: aboutHtml }} />}
+          </section>
+        )}
+      </main>
+      
+      <FeedbackModal 
+        isOpen={feedbackOpen} 
+        onClose={() => setFeedbackOpen(false)}
+      />
+      
+      <DonateModal 
+        isOpen={donateOpen} 
+        onClose={() => setDonateOpen(false)}
+      />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+
+

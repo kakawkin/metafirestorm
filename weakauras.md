@@ -1,0 +1,33 @@
+# Интерфейсы пользователей
+
+## Manix
+
+<ol class="ui-addons-list">
+<li><a href="https://www.curseforge.com/wow/addons/unhaltedunitframes" target="_blank" rel="noopener">Unhalted Unit Frames</a> — лучший аддон на юнит-фреймы. Минус (для некоторых) — нет фреймов группы и рейда.</li>
+<li><a href="https://tukui.org/elvui" target="_blank" rel="noopener">ElvUI</a> — all-in-one аддон, меняет весь интерфейс. Плюсы — избавляет от необходимости многих аддонов + красивый интерфейс. Минусы — грузит систему больше, чем сборка из отдельных аддонов, а почти для каждого модуля (панели, чат, неймплейты, сумки и т.д.) есть аддон, который делает это лучше.</li>
+<li><a href="https://www.curseforge.com/wow/addons/platynator" target="_blank" rel="noopener">Platynator</a> — аналог <a href="https://www.curseforge.com/wow/addons/plater-nameplates" target="_blank" rel="noopener">Plater</a>, но более простой, лёгкий и современный. Очень легко настраивается и грузит систему в 2 раза меньше Plater.</li>
+<li><a href="https://www.curseforge.com/wow/addons/details" target="_blank" rel="noopener">Details!</a> — настраиваемый счётчик урона.</li>
+<li><a href="https://www.curseforge.com/wow/addons/chattynator" target="_blank" rel="noopener">Chattynator</a> — простой и удобный аддон на чат.</li>
+<li><a href="https://www.curseforge.com/wow/addons/mythic-dungeon-tools" target="_blank" rel="noopener">Mythic Dungeon Tools (MDT)</a> — маршруты (руты) в ключах.</li>
+<li><a href="https://www.curseforge.com/wow/addons/actionbarsenhanced" target="_blank" rel="noopener">ActionBarsEnhanced (ABE)</a> — максимальная кастомизация стандартного Cooldown Manager (CDM), можно добавлять свои группы для способностей и вещей.</li>
+<li><a href="https://www.curseforge.com/wow/addons/leatrix-plus" target="_blank" rel="noopener">Leatrix Plus</a> — множество QoL-опций для улучшения игры и настройка миникарты.</li>
+<li><a href="https://www.curseforge.com/wow/addons/baganator" target="_blank" rel="noopener">Baganator</a> — отлично настраиваемая сумка.</li>
+<li><a href="https://www.curseforge.com/wow/addons/big-wigs" target="_blank" rel="noopener">BigWigs</a> + <a href="https://www.curseforge.com/wow/addons/littlewigs" target="_blank" rel="noopener">LittleWigs</a> — аддон для рейдов и ключей: отображает таймеры и позволяет настраивать полоски и звуки.</li>
+<li><a href="https://github.com/m33shoq/M33kAuras/releases" target="_blank" rel="noopener">M33kAuras (WeakAuras | WA)</a> — переделанная под Midnight, привычная всем WeakAuras (в урезанном виде из-за ограничений Blizzard).</li>
+<li><a href="https://www.curseforge.com/wow/addons/premade-groups-filter" target="_blank" rel="noopener">Premade Groups Filter (PGF)</a> — упрощённый поиск группы в LFG: отклик в ключ в один клик, сохранение заметки, состав группы и т.д.</li>
+<li><a href="https://www.curseforge.com/wow/addons/targetedspells" target="_blank" rel="noopener">TargetedSpells</a> — показывает касты в вас и в группу.</li>
+<li><a href="https://www.curseforge.com/wow/addons/mythic-plus-utility-mpu" target="_blank" rel="noopener">Mythic Plus Utility (MPU)</a> — показывает, какие вспомогательные способности вашего класса могут пригодиться в конкретном подземелье.</li>
+<li><a href="https://www.curseforge.com/wow/addons/fontmancer" target="_blank" rel="noopener">Fontmancer</a> — позволяет изменить шрифт, тип и размер текста сразу во всей игре.</li>
+<li><a href="https://www.curseforge.com/wow/addons/blizzmove" target="_blank" rel="noopener">BlizzMove</a> — свободно перемещает и масштабирует стандартные окна интерфейса (персонажа, достижений и т.д.), особенно полезно при низком масштабе UI.</li>
+<li><a href="https://www.curseforge.com/wow/addons/mshframes" target="_blank" rel="noopener">mshFrames</a> — легковесный аддон для настройки стандартных фреймов группы/рейда, отлично дополняет <a href="https://www.curseforge.com/wow/addons/unhaltedunitframes" target="_blank" rel="noopener">Unhalted Unit Frames</a>.</li>
+<li><a href="https://www.curseforge.com/wow/addons/midnight-tooltip" target="_blank" rel="noopener">Midnight Tooltip</a> — настройка окна подсказки (tooltip), полезно при низком масштабировании интерфейса.</li>
+<li><a href="https://www.curseforge.com/wow/addons/auctionator" target="_blank" rel="noopener">Auctionator</a> — удобный аддон для аукциона и списков покупок, отлично работает в паре с <a href="https://www.curseforge.com/wow/addons/craftsim" target="_blank" rel="noopener">CraftSim</a>.</li>
+<li><a href="https://www.curseforge.com/wow/addons/craftsim" target="_blank" rel="noopener">CraftSim</a> — аддон для крафтеров: симуляция крафта без реагентов в сумке, нужные таланты профессий, списки покупок в <a href="https://www.curseforge.com/wow/addons/auctionator" target="_blank" rel="noopener">Auctionator</a> и многое другое.</li>
+<li><a href="https://www.curseforge.com/wow/addons/hidingbar" target="_blank" rel="noopener">HidingBar</a> — собирает и прячет иконки на миникарте (полезно, если не используете <a href="https://www.curseforge.com/wow/addons/leatrix-plus" target="_blank" rel="noopener">Leatrix Plus</a>).</li>
+<li><a href="https://www.curseforge.com/wow/addons/mplustimer" target="_blank" rel="noopener">MPlusTimer</a> — удобный таймер в ключе.</li>
+<li><a href="https://www.curseforge.com/wow/addons/myus-knowledge-points-tracker" target="_blank" rel="noopener">Myu's Knowledge Points Tracker</a> — показывает, где и как получить еженедельные очки знаний профессий.</li>
+<li><a href="https://www.curseforge.com/wow/addons/method-raid-tools" target="_blank" rel="noopener">Method Raid Tools</a> — обязательный аддон для рейдов: заметки, ремайндеры и другие полезные функции.</li>
+<li><a href="https://www.curseforge.com/wow/addons/northern-sky-raid-tools" target="_blank" rel="noopener">Northern Sky Raid Tools</a> — ещё один полезный аддон для рейдов, дополняющий MRT.</li>
+<li><a href="https://www.curseforge.com/wow/addons/bugsack" target="_blank" rel="noopener">BugSack</a> + <a href="https://www.curseforge.com/wow/addons/bug-grabber" target="_blank" rel="noopener">BugGrabber</a> — скрывают назойливые окна ошибок интерфейса и удобно показывают Lua-ошибки.</li>
+<li><a href="https://www.curseforge.com/wow/addons/simulationcraft" target="_blank" rel="noopener">Simulationcraft</a> — экспорт персонажа для <a href="https://www.raidbots.com/simbot/topgear" target="_blank" rel="noopener">Raidbots</a>.</li>
+</ol>

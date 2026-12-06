@@ -1,16 +1,14 @@
 <!doctype html>
-<html lang="ru">
+<html>
 <head>
-    <meta charset="utf-8">
-    <meta http-equiv="refresh" content="0; url=./">
     <script>
         var path = window.location.pathname;
         var repo = '/metafirestorm';
         if (path.indexOf(repo) === 0) {
-            window.location.replace(repo + '/');
-        } else {
-            window.location.replace('./');
+            path = path.substring(repo.length) || '/';
         }
+        sessionStorage.setItem('gh-spa-redirect', path + location.search + location.hash);
+        window.location.replace(repo + '/');
     </script>
 </head>
 <body>Перенаправление...</body>
