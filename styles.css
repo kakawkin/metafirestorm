@@ -630,6 +630,10 @@ button {
   white-space: nowrap;
 }
 
+.hero-tree-item-right .hero-tree-pct {
+  order: -1;
+}
+
 @media (max-width: 600px) {
   .hero-trees-block {
     gap: 14px;
