@@ -53,23 +53,32 @@ function ModePicker({mode, setMode, segment, setSegment}){
 function ClassSpecPicker({classId, specId, setClass, setSpec}){
   const { CLASSES } = window.FIRESTORM;
   const [openClass, setOpenClass] = React.useState(null);
+  const [closedBySelection, setClosedBySelection] = React.useState(null);
 
   const handleClassClick = (c) => {
+    setClosedBySelection(null);
     if(classId !== c.id){ setClass(c.id); setSpec(c.specs[0].id); }
     setOpenClass(current => current === c.id ? null : c.id);
   };
-  const handleSpecClick = (c, s) => {
+  const handleSpecClick = (c, s, event) => {
     setClass(c.id);
     setSpec(s.id);
     setOpenClass(null);
+    // Keep the dropdown closed while the pointer remains over its class icon.
+    setClosedBySelection(c.id);
+    if (event.detail === 0) {
+      // Keyboard activation returns focus to the class button before hiding the list.
+      event.currentTarget.closest('.cs-cls-wrap')?.querySelector('.cs-cls')?.focus();
+    }
   };
 
   return (
     <div className="cs-picker">
       <div className="cs-classes">
         {CLASSES.map(c=>(
-          <div key={c.id} className={`cs-cls-wrap ${openClass === c.id ? 'is-open' : ''}`}
-            onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpenClass(null); }}
+          <div key={c.id} className={`cs-cls-wrap ${openClass === c.id ? 'is-open' : ''} ${closedBySelection === c.id ? 'no-hover' : ''}`}
+            onMouseLeave={() => setClosedBySelection(current => current === c.id ? null : current)}
+            onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) { setOpenClass(null); setClosedBySelection(null); } }}
             onKeyDown={e => { if (e.key === 'Escape') { setOpenClass(null); e.currentTarget.querySelector('.cs-cls')?.focus(); } }}>
             <button type="button" className={`cs-cls ${classId===c.id?'on':''}`}
               style={classId===c.id ? {boxShadow:`0 0 0 2px ${c.color}`} : {}}
@@ -83,7 +92,8 @@ function ClassSpecPicker({classId, specId, setClass, setSpec}){
               {c.specs.map(s=>(
                 <button key={s.id} className={`cs-spec ${specId===s.id && classId===c.id?'on':''}`}
                   style={specId===s.id && classId===c.id ? {background: c.color+'22', borderColor: c.color, color:'#fff'} : {}}
-                  onClick={()=>handleSpecClick(c, s)}>
+                  onMouseDown={event => event.preventDefault()}
+                  onClick={event => handleSpecClick(c, s, event)}>
                   <img className="spec-icon" src={s.icon} alt="" aria-hidden="true"/>
                   {s.name}
                 </button>
