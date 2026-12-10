@@ -210,15 +210,25 @@ function App(){
       if(cancel) return;
       if(res.ok){
         setIsMock(false);
-        if(res.data && res.data.heroTreeCounts && (heroTree == null || res.data.count === 0)) {
-          const bestCount = Object.entries(res.data.heroTreeCounts).reduce(
-            (best, entry) => Number(entry[1]) > (best ? best.count : 0)
-              ? { id: Number(entry[0]), count: Number(entry[1]) }
-              : best,
-            null
-          );
-          if(bestCount && bestCount.count > 0 && bestCount.id !== heroTree) {
-            setHeroTree(bestCount.id);
+        if(res.data && (heroTree == null || res.data.count === 0)) {
+          let bestTree = null;
+          if (res.data.heroTreeCounts) {
+            bestTree = Object.entries(res.data.heroTreeCounts).reduce(
+              (best, entry) => Number(entry[1]) > (best ? best.count : 0)
+                ? { id: Number(entry[0]), count: Number(entry[1]) }
+                : best,
+              null
+            );
+          } else if (Array.isArray(res.data.heroTrees)) {
+            const numericIds = window.STATSCOMP && window.STATSCOMP.HERO_TREE_NUMERIC_IDS || {};
+            bestTree = res.data.heroTrees.reduce((best, tree) => {
+              const id = Number(tree.id) || numericIds[tree.id];
+              const count = Number(tree.count) || 0;
+              return id != null && count > (best ? best.count : 0) ? {id: Number(id), count} : best;
+            }, null);
+          }
+          if(bestTree && bestTree.count > 0 && bestTree.id !== Number(heroTree)) {
+            setHeroTree(bestTree.id);
             return;
           }
         }
