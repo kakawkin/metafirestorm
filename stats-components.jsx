@@ -246,7 +246,7 @@ const HERO_TREE_NUMERIC_IDS = {
   oracle: 20, voidweaver: 18, archon: 19,
   darkranger: 44, packleader: 43, sentinel: 42,
   spellslinger: 40, sunfury: 39, frostfire: 41,
-  masterofharmony: 66, shadopan: 65, conduitofthecelestials: 64,
+  masterofharmony: 46, shadopan: 45, conduitofthecelestials: 47,
   heraldofthesun: 50, lightsmith: 49, templar: 48,
   deathstalker: 53, fatebound: 52, trickster: 51,
   farseer: 56, stormbringer: 55, totemic: 54,
@@ -264,7 +264,17 @@ function getHeroTreeIconUrl(classId, specId, heroSlug) {
     }
     return '';
   })();
-  return `${basePath ? basePath + '/' : ''}img/herotree/${classId}_${specId}_${heroSlug}.jpg`;
+  const classSlug = {
+    deathknight: 'deathknight', demonhunter: 'demonhunter', druid: 'druid',
+    evoker: 'evoker', hunter: 'hunter', mage: 'mage', monk: 'monk',
+    paladin: 'paladin', priest: 'priest', rogue: 'rogue', shaman: 'shaman',
+    warlock: 'warlock', warrior: 'warrior'
+  }[classId];
+  if (!classSlug) return '';
+  // Wowhead's atlas uses a second Felscarred artwork for the Voidscarred tree.
+  const atlasSlug = heroSlug === 'voidscarred' ? 'felscarred2' : heroSlug;
+  const atlasName = `talents-heroclass-${classSlug}-${atlasSlug}`;
+  return `${basePath ? basePath + '/' : ''}wow-talent-tree/images/hero/${atlasName}.webp`;
 }
 
 function HeroTreesBlock({ classId, specId, classColor, heroTrees, selectedHeroTree, onSelect }) {

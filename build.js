@@ -9,7 +9,6 @@ const files = [
   "pickers.jsx",
   "stats-components.jsx",
   "stats.jsx",
-  "TalentCalc.jsx",
   "players.jsx",
   "feedback.jsx",
   "donate.jsx",

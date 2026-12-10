@@ -100,7 +100,203 @@ function PlayersRanking({players, playersLoading, classColor}){
   );
 }
 
-function StatsBlock({stats, statsOffline, players, playersLoading, classColor, classId, specId, selectedHeroTree, onHeroTreeChange, showHealMetric, healMetric, onHealMetricChange}){
+const TALENT_ENCOUNTER_ICON_FILES = {
+  3176: '3176-imperator-averzian.png',
+  3177: '3177-vorasius.png',
+  3178: '3178-vaelgor-ezzorak.png',
+  3179: '3179-fallen-king-salhadaar.png',
+  3180: '3180-lightblinded-vanguard.png',
+  3181: '3181-crown-of-the-cosmos.png',
+  3182: '3182-beloren.png',
+  3306: '3306-chimaerus.png',
+  12811: '12811-magisters-terrace.jpg',
+  12874: '12874-maisara-caverns.jpg',
+  12915: '12915-nexus-point-xenas.jpg',
+  12805: '12805-windrunner-spire.jpg',
+  112526: '112526-algethar-academy.jpg',
+  361753: '361753-seat-of-triumvirate.jpg',
+  61209: '61209-skyreach.jpg',
+  10658: '10658-pit-of-saron.jpg',
+};
+
+function talentAssetBasePath(){
+  if (window.location.hostname.indexOf('github.io') !== -1) {
+    const parts = window.location.pathname.split('/').filter(Boolean);
+    if (parts.length) return `/${parts[0]}`;
+  }
+  return '';
+}
+
+function TalentTreeIframeTest({classId, specId, mode, segment, selectedHeroTree}){
+  const iframeRef = React.useRef(null);
+  const [buildData, setBuildData] = React.useState(null);
+  const [buildsLoading, setBuildsLoading] = React.useState(false);
+  const [selectedBuildIndex, setSelectedBuildIndex] = React.useState(0);
+
+  React.useEffect(() => {
+    let active = true;
+    const firestorm = window.FIRESTORM || {};
+    const cls = (firestorm.CLASSES || []).find((item) => item.id === classId);
+    const spec = cls && (cls.specs || []).find((item) => item.id === specId);
+    const encounterId = segment == null || segment === '' ? '0' : String(segment);
+    if (!cls || !spec || !mode || selectedHeroTree == null) {
+      setBuildData(null);
+      setBuildsLoading(false);
+      return () => { active = false; };
+    }
+
+    const basePath = talentAssetBasePath();
+    const dataMode = mode === 'mplus' ? 'mythic' : mode;
+    const dataUrl = `${basePath}/talent-build-data/${encodeURIComponent(cls.api)}/${encodeURIComponent(spec.api)}/${encodeURIComponent(dataMode)}/${encodeURIComponent(encounterId)}/${encodeURIComponent(selectedHeroTree)}.json`;
+    setBuildData(null);
+    setBuildsLoading(true);
+    setSelectedBuildIndex(0);
+    fetch(dataUrl)
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then((data) => {
+        if (!active) return;
+        setBuildData(data);
+      })
+      .catch(() => {
+        if (!active) return;
+        setBuildData(null);
+      })
+      .finally(() => {
+        if (active) setBuildsLoading(false);
+      });
+    return () => { active = false; };
+  }, [classId, specId, mode, segment, selectedHeroTree]);
+
+  React.useEffect(() => {
+    const handleResizeMessage = (event) => {
+      const iframe = iframeRef.current;
+      if (
+        !iframe ||
+        event.origin !== window.location.origin ||
+        event.source !== iframe.contentWindow ||
+        !event.data ||
+        event.data.type !== 'talent-tree-resize'
+      ) return;
+
+      const height = Number(event.data.height);
+      if (Number.isFinite(height) && height > 0) {
+        iframe.style.height = `${Math.ceil(height)}px`;
+      }
+    };
+
+    window.addEventListener('message', handleResizeMessage);
+    return () => window.removeEventListener('message', handleResizeMessage);
+  }, []);
+
+  const builds = buildData && Array.isArray(buildData.builds) ? buildData.builds : [];
+  const selectedBuild = builds[selectedBuildIndex] || builds[0] || null;
+  const basePath = talentAssetBasePath();
+  const iframeSrc = selectedBuild
+    ? `${basePath}/wow-talent-tree/index.html?all=${encodeURIComponent(selectedBuild.code)}`
+    : undefined;
+  const modeLabel = mode === 'raid' ? 'Рейд' : 'Мифик+';
+  const isAllEncounters = !!buildData && String(buildData.encounter_id) === '0';
+  const groupTitle = isAllEncounters
+    ? (mode === 'raid' ? 'Все боссы' : 'Все подземелья')
+    : (buildData && buildData.encounter_name) || '';
+  const presetsTitle = isAllEncounters
+    ? `Билды по ${mode === 'raid' ? 'боссам' : 'подземельям'}`
+    : (builds.length > 1 ? 'Популярные билды' : 'Популярный билд');
+
+  return (
+    <div className="talent-tree-demo">
+      {iframeSrc ? (
+        <iframe
+          ref={iframeRef}
+          className="talent-tree-iframe-test"
+          src={iframeSrc}
+          title="Дерево талантов популярного билда"
+          loading="lazy"
+        />
+      ) : (
+        <div className="talent-stage-loading">{buildsLoading ? 'Загрузка дерева талантов…' : 'Для выбранной комбинации билд не найден.'}</div>
+      )}
+      <section className="talent-presets-panel" aria-label="Популярные билды">
+        <div className="talent-presets-heading-row">
+          <h2 className="talent-presets-title">{presetsTitle} · {modeLabel}</h2>
+          {groupTitle && <span className="talent-presets-encounter">{groupTitle}</span>}
+        </div>
+        {buildsLoading ? (
+          <div className="talent-presets-empty">Загрузка популярных билдов…</div>
+        ) : builds.length ? (
+          <>
+            <div className={`talent-presets-row ${builds.length === 1 ? 'is-single' : ''}`} role="group" aria-label={`Популярные билды: ${modeLabel}`}>
+              {builds.map((build, index) => {
+                const encounterIds = isAllEncounters && Array.isArray(build.encounter_ids)
+                  ? build.encounter_ids
+                  : [buildData && buildData.encounter_id];
+                const iconFiles = encounterIds
+                  .map((id) => TALENT_ENCOUNTER_ICON_FILES[id])
+                  .filter(Boolean);
+                const hasDungeonImage = mode === 'mplus' && iconFiles.length === 1;
+                const visibleIcons = iconFiles.slice(0, mode === 'mplus' ? 2 : 3);
+                const extraIconCount = Math.max(0, iconFiles.length - visibleIcons.length);
+                const iconBasePath = `${talentAssetBasePath()}/img/encounters`;
+                const label = isAllEncounters
+                  ? build.label
+                  : (builds.length === 1 ? 'Популярный билд' : `Вариант ${index + 1}`);
+                return (
+                  <button
+                    type="button"
+                    className={`talent-preset-button ${hasDungeonImage ? 'has-dungeon-image' : ''} ${index === selectedBuildIndex ? 'is-selected' : ''}`}
+                    aria-pressed={index === selectedBuildIndex}
+                    key={`${build.spec_signature || build.rank}-${build.encounter_ids ? build.encounter_ids.join('-') : ''}`}
+                    onClick={() => setSelectedBuildIndex(index)}
+                    title={isAllEncounters && Array.isArray(build.encounter_names) ? build.encounter_names.join(', ') : undefined}
+                  >
+                    <span className="talent-preset-content">
+                      {visibleIcons.length > 0 && (
+                        <span className="talent-preset-icons" aria-hidden="true">
+                          {visibleIcons.map((file) => (
+                            <img key={file} src={`${iconBasePath}/${file}`} alt="" loading="lazy" onLoad={(event) => {
+                              if (!hasDungeonImage) return;
+                              const image = event.currentTarget;
+                              const button = image.closest('.talent-preset-button');
+                              const imageHeight = Math.max(0, button.clientHeight - 6);
+                              button.style.setProperty('--dungeon-image-width', `${imageHeight * image.naturalWidth / image.naturalHeight}px`);
+                            }} />
+                          ))}
+                          {extraIconCount > 0 && <span className="talent-preset-icon-more">+{extraIconCount}</span>}
+                        </span>
+                      )}
+                      <span className="talent-preset-label">{label}</span>
+                    </span>
+                    {isAllEncounters && build.is_common && Array.isArray(build.encounter_names) && build.encounter_names.length > 0 && (
+                      <span className="talent-preset-contexts">{build.encounter_names.join(' · ')}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="talent-presets-count">В выборке: {Number(buildData.record_count || 0).toLocaleString('ru-RU')} записей с талантами</div>
+            {isAllEncounters && Array.isArray(buildData.missing_encounter_names) && buildData.missing_encounter_names.length > 0 && (
+              <div className="talent-presets-warning">
+                Нет собранных данных для: {buildData.missing_encounter_names.join(', ')}.
+              </div>
+            )}
+            {Number(buildData.decoded_hero_tree_metadata_mismatches) > 0 && (
+              <div className="talent-presets-warning">
+                В {Number(buildData.decoded_hero_tree_metadata_mismatches).toLocaleString('ru-RU')} записях ветка в папке сбора расходится с внутренним ID дерева талантов.
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="talent-presets-empty">Для этой комбинации популярных билдов пока нет.</div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function StatsBlock({stats, statsOffline, players, playersLoading, classColor, classId, specId, mode, segment, selectedHeroTree, onHeroTreeChange, showHealMetric, healMetric, onHealMetricChange}){
   const curClassId = classId || (stats && (stats.classId || stats.class)) || (function(){
     if (typeof window === 'undefined') return null;
     const m = window.location.pathname.match(/\/rankings\/(?:raid|mplus)\/[^\/]+\/([^\/]+)\/([^\/]+)/);
@@ -114,8 +310,6 @@ function StatsBlock({stats, statsOffline, players, playersLoading, classColor, c
   })();
 
   const HeroTrees = typeof HeroTreesBlock !== 'undefined' ? HeroTreesBlock : (window.STATSCOMP && window.STATSCOMP.HeroTreesBlock);
-  const TalentPreview = window.TALENTCALC && window.TALENTCALC.TalentPreview;
-  const dominantHeroId = stats && stats.heroTrees && stats.heroTrees[0] ? stats.heroTrees[0].id : null;
 
   React.useEffect(() => {
     if (typeof window !== 'undefined' && window.$WowheadPower && (stats || (players && players.length))) {
@@ -171,17 +365,9 @@ function StatsBlock({stats, statsOffline, players, playersLoading, classColor, c
         <button type="button" aria-controls="players-section" onClick={() => document.getElementById('players-section')?.scrollIntoView({behavior:'smooth', block:'start'})}>Игроки</button>
       </nav>
 
-      {TalentPreview && (
-        <div id="talent-preview" className="stats-anchor">
-          <TalentPreview
-            stats={stats}
-            classId={curClassId}
-            specId={curSpecId}
-            dominantHeroTreeId={dominantHeroId}
-            classColor={classColor}
-          />
-        </div>
-      )}
+      <div id="talent-preview" className="stats-anchor">
+        <TalentTreeIframeTest classId={classId} specId={specId} mode={mode} segment={segment} selectedHeroTree={selectedHeroTree} />
+      </div>
       
       {/* Два блока рядом: популярная экипировка + статистика */}
       <div id="gear-section" className="gear-layout stats-anchor">

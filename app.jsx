@@ -290,6 +290,8 @@ function App(){
                 classColor={paletteColor}
                 classId={classId}
                 specId={specId}
+                mode={mode}
+                segment={segment}
                 selectedHeroTree={heroTree}
                 onHeroTreeChange={setHeroTree}
                 showHealMetric={isMplusHealer}

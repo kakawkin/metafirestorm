@@ -606,10 +606,10 @@ button {
   min-width: 42px;
   min-height: 42px;
   margin: 0;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
   background: transparent;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   display: block;
   object-fit: cover;
 }
@@ -3017,6 +3017,257 @@ button {
   font-size: 14px;
 }
 
+.talent-tree-iframe-test {
+  display: block;
+  width: 100%;
+  min-height: 480px;
+  border: 0;
+  background: transparent;
+}
+
+.talent-presets-panel {
+  margin-top: 12px;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--class-border, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--class-panel-surface, var(--panel)) 96%, transparent);
+}
+
+.talent-presets-title {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.talent-presets-heading-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.talent-presets-encounter {
+  color: var(--ink-mute);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.talent-presets-group + .talent-presets-group {
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid var(--class-border, var(--line));
+}
+
+.talent-presets-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--color-text-secondary, var(--ink-mute));
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.talent-presets-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #efad61;
+  box-shadow: 0 0 9px #efad6177;
+}
+
+.talent-presets-mplus .talent-presets-dot {
+  background: #73a3ff;
+  box-shadow: 0 0 9px #73a3ff77;
+}
+
+.talent-presets-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--class-border, var(--line));
+  border-radius: 11px;
+  background: var(--class-inset-surface, var(--bg));
+}
+
+.talent-presets-row.is-single {
+  display: flex;
+  justify-content: center;
+}
+
+.talent-presets-row.is-single .talent-preset-button {
+  width: min(100%, 340px);
+}
+
+.talent-preset-button {
+  display: flex;
+  min-width: 0;
+  min-height: 54px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--class-border, var(--line));
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--class-panel-surface, var(--panel)) 72%, transparent);
+  color: var(--color-text-secondary, var(--ink-mute));
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, color .16s ease, transform .16s ease;
+}
+
+.talent-preset-button.has-dungeon-image {
+  position: relative;
+  overflow: hidden;
+  justify-content: center;
+  padding: 3px 12px;
+}
+
+.talent-preset-button.has-dungeon-image .talent-preset-content {
+  min-height: 52px;
+  justify-content: flex-start;
+  text-align: left;
+  padding-left: calc(var(--dungeon-image-width, 56px) + 12px);
+}
+
+.talent-preset-button.has-dungeon-image .talent-preset-icons {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: auto;
+  height: auto;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.talent-preset-button.has-dungeon-image .talent-preset-icons img {
+  width: auto;
+  max-width: none;
+  height: 100%;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.talent-preset-button.has-dungeon-image .talent-preset-label {
+  justify-self: start;
+  text-align: left;
+}
+
+.talent-preset-button:hover {
+  border-color: color-mix(in srgb, var(--accent, #6083eb) 55%, var(--class-border, var(--line)));
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.talent-preset-content {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.talent-preset-icons {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+}
+
+.talent-preset-icons img {
+  display: block;
+  width: auto;
+  max-width: 64px;
+  height: 36px;
+  border: 0;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+.talent-preset-icon-more {
+  color: var(--ink-mute);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.talent-preset-label {
+  min-width: 0;
+  text-align: center;
+}
+
+.talent-preset-contexts {
+  display: block;
+  max-width: 100%;
+  color: var(--ink-mute);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.talent-preset-button small {
+  color: var(--ink-mute);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.talent-preset-button .talent-preset-scope {
+  color: var(--accent, #8ca4ff);
+  font-size: 9px;
+}
+
+.talent-preset-button.is-selected small {
+  color: rgba(255,255,255,.82);
+}
+
+.talent-preset-button.is-selected .talent-preset-contexts {
+  color: rgba(255,255,255,.78);
+}
+
+.talent-presets-count,
+.talent-presets-empty {
+  margin-top: 9px;
+  color: var(--ink-mute);
+  font-size: 11px;
+  text-align: center;
+}
+
+.talent-presets-warning {
+  margin: 8px auto 0;
+  max-width: 760px;
+  color: #f0c27a;
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.talent-preset-button.is-selected {
+  border-color: color-mix(in srgb, var(--accent, #6083eb) 68%, var(--class-border, var(--line)));
+  background: color-mix(in srgb, var(--accent, #6083eb) 48%, var(--class-inset-surface, #161a27));
+  color: #fff;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, #6083eb) 35%, transparent);
+}
+
+@media (max-width: 760px) {
+  .talent-presets-panel { padding: 14px 12px; }
+  .talent-presets-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .talent-preset-button { padding: 8px 6px; font-size: 11px; }
+  .talent-preset-icons img { max-width: 54px; height: 30px; }
+}
+
 .talent-viewport {
   position: relative;
   border-radius: 8px;
@@ -3061,9 +3312,9 @@ button {
 }
 
 .talent-secondary-block {
-  margin: 14px 8px 4px;
-  padding: 12px 4px 0;
-  border-top: 1px solid var(--line);
+  margin: 0 8px 12px;
+  padding: 0 4px 12px;
+  border-bottom: 1px solid var(--line);
 }
 
 .talent-secondary-heading {
@@ -3081,7 +3332,7 @@ button {
   align-items: center;
   gap: 8px 16px;
   padding: 8px 10px;
-  background: rgba(14, 18, 30, 0.54);
+  background: var(--class-raised-surface, var(--panel-2));
   border-left: 3px solid var(--line-gold);
   border-radius: 6px;
 }

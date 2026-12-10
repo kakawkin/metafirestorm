@@ -6,10 +6,11 @@
 var TalentTreeRenderer = (function () {
 
   var WOWHEAD_ICON_BASE = 'https://wow.zamimg.com/images/wow/icons/medium/';
-  var NODE_SIZE   = 40;
+  // Keep nodes the same visual size in every tree; fit column spacing to panel.
+  var NODE_SIZE   = 32;
   var GRID_X      = 60;
   var GRID_Y      = 60;
-  var PADDING     = 30;
+  var PADDING     = 18;
   var heroIconEl  = null;
 
   // ============================================================
@@ -46,9 +47,20 @@ var TalentTreeRenderer = (function () {
    * Main render function — called from main.js as:
    *   renderTree(svgElement, nodesArray, selectionsObject)
    */
-  function renderTree(svgEl, nodes, selections, layoutSize) {
+  function renderTree(svgEl, nodes, selections) {
     if (!svgEl) return;
     svgEl.innerHTML = '';
+
+    // Some spec trees contain a data-only entry node without an icon or links.
+    // It is not a real talent and should not render as an empty circle or add a blank row.
+    nodes = (nodes || []).filter(function (node) {
+      var entries = node.entries || [];
+      var hasDisplayEntry = entries.some(function (entry) {
+        return entry && (entry.icon || entry.name || entry.spellId || entry.visibleSpellId);
+      });
+      var hasConnections = (node.next && node.next.length) || (node.prev && node.prev.length);
+      return hasDisplayEntry || hasConnections || !node.entryNode;
+    });
 
     if (!nodes || nodes.length === 0) {
       svgEl.setAttribute('width', 0);
@@ -59,9 +71,21 @@ var TalentTreeRenderer = (function () {
     var sel = selections || {};
 
     var coords = normalizePositions(nodes);
-    var gridSize = layoutSize || getGridSize(nodes);
-    var svgW = (gridSize.cols - 1) * GRID_X + NODE_SIZE + PADDING * 2;
-    var svgH = (gridSize.rows - 1) * GRID_Y + NODE_SIZE + PADDING * 2;
+
+    var maxCol = 0, maxRow = 0;
+    coords.forEach(function (c) {
+      if (c.col > maxCol) maxCol = c.col;
+      if (c.row > maxRow) maxRow = c.row;
+    });
+    var panelWidth = svgEl.parentElement ? svgEl.parentElement.clientWidth : 0;
+    var gridX = GRID_X;
+    if (panelWidth > PADDING * 2 + NODE_SIZE && maxCol > 0) {
+      gridX = Math.min(GRID_X, (panelWidth - PADDING * 2 - NODE_SIZE) / maxCol);
+    }
+    var contentW = maxCol * gridX + NODE_SIZE;
+    var svgW = Math.max(panelWidth, contentW + PADDING * 2);
+    var offsetX = (svgW - contentW) / 2;
+    var svgH = maxRow * GRID_Y + NODE_SIZE + PADDING * 2;
 
     svgEl.setAttribute('viewBox', '0 0 ' + svgW + ' ' + svgH);
     svgEl.setAttribute('width', svgW);
@@ -84,9 +108,9 @@ var TalentTreeRenderer = (function () {
         var to = coordMap[nextId];
         if (!to) return;
 
-        var x1 = PADDING + from.col * GRID_X + NODE_SIZE / 2;
+        var x1 = offsetX + from.col * gridX + NODE_SIZE / 2;
         var y1 = PADDING + from.row * GRID_Y + NODE_SIZE / 2;
-        var x2 = PADDING + to.col   * GRID_X + NODE_SIZE / 2;
+        var x2 = offsetX + to.col   * gridX + NODE_SIZE / 2;
         var y2 = PADDING + to.row   * GRID_Y + NODE_SIZE / 2;
 
         var fromSel = sel[node.id];
@@ -104,38 +128,43 @@ var TalentTreeRenderer = (function () {
     // Nodes
     nodes.forEach(function (node, i) {
       var c = coords[i];
-      var x = PADDING + c.col * GRID_X;
+      var x = offsetX + c.col * gridX;
       var y = PADDING + c.row * GRID_Y;
       drawNode(svgEl, node, x, y, sel);
     });
   }
 
   function normalizePositions(nodes) {
-    var xs = [], ys = [];
-    nodes.forEach(function (n) {
-      if (xs.indexOf(n.posX) === -1) xs.push(n.posX);
-      if (ys.indexOf(n.posY) === -1) ys.push(n.posY);
-    });
-    xs.sort(function (a, b) { return a - b; });
-    ys.sort(function (a, b) { return a - b; });
+    var xs = normalizeAxis(nodes, 'posX');
+    var ys = normalizeAxis(nodes, 'posY');
 
     return nodes.map(function (n) {
       return {
-        col: xs.indexOf(n.posX),
-        row: ys.indexOf(n.posY)
+        col: xs[n.posX],
+        row: ys[n.posY]
       };
     });
   }
 
-  function getGridSize(nodes) {
-    if (!nodes || !nodes.length) return { cols: 1, rows: 1 };
-    var coords = normalizePositions(nodes);
-    var maxCol = 0, maxRow = 0;
-    coords.forEach(function (c) {
-      if (c.col > maxCol) maxCol = c.col;
-      if (c.row > maxRow) maxRow = c.row;
+  function normalizeAxis(nodes, key) {
+    var values = [];
+    nodes.forEach(function (node) {
+      if (values.indexOf(node[key]) === -1) values.push(node[key]);
     });
-    return { cols: maxCol + 1, rows: maxRow + 1 };
+    values.sort(function (a, b) { return a - b; });
+
+    // Blizzard data can vary by a few coordinate units for nodes on the same
+    // row/column (for example 4790 vs 4800). Keep those nodes aligned instead
+    // of treating the rounding noise as an extra grid position.
+    var slots = {};
+    var slotIndex = -1;
+    var previousValue = null;
+    values.forEach(function (value) {
+      if (previousValue === null || value - previousValue > 30) slotIndex++;
+      slots[value] = slotIndex;
+      previousValue = value;
+    });
+    return slots;
   }
 
   function drawNode(svg, node, x, y, selections) {
@@ -351,7 +380,6 @@ var TalentTreeRenderer = (function () {
   return {
     init: init,
     renderTree: renderTree,
-    getGridSize: getGridSize,
     renderHeroIcon: renderHeroIcon
   };
 

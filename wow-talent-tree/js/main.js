@@ -46,6 +46,7 @@
     105: 'images/bg/druid-restoration.jpg',
     577: 'images/bg/dh-havoc.jpg',
     581: 'images/bg/dh-vengeance.jpg',
+    1480: 'images/bg/dh-devourer.jpg',
     1467: 'images/bg/evoker-devastation.jpg',
     1468: 'images/bg/evoker-preservation.jpg',
     1473: 'images/bg/evoker-augmentation.jpg'
@@ -321,8 +322,11 @@
         // Send height after render
         sendHeight();
 
-        // Resend on resize (responsive changes)
-        window.addEventListener('resize', debounce(sendHeight, 200));
+        // Recompute the horizontal grid so talent icons keep their size on resize.
+        window.addEventListener('resize', debounce(function () {
+          if (currentResult) renderAllTrees();
+          else sendHeight();
+        }, 200));
       });
     });
   }
@@ -332,12 +336,20 @@
     setTimeout(function () {
       var body = document.body;
       var html = document.documentElement;
+      var scrollTop = window.pageYOffset || html.scrollTop || body.scrollTop || 0;
+      var contentBottom = 0;
+      ['treesContainer', 'copyBar'].forEach(function (id) {
+        var element = document.getElementById(id);
+        if (!element || !element.getClientRects().length) return;
+        contentBottom = Math.max(contentBottom, element.getBoundingClientRect().bottom + scrollTop);
+      });
       var height = Math.max(
         body.scrollHeight,
         body.offsetHeight,
         html.clientHeight,
         html.scrollHeight,
-        html.offsetHeight
+        html.offsetHeight,
+        Math.ceil(contentBottom + 16)
       );
       window.parent.postMessage({
         type: 'talent-tree-resize',
