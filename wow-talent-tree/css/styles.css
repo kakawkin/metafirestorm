@@ -117,14 +117,18 @@ html, body {
 
 /* ===== SVG Connection Lines ===== */
 .talent-connection {
-  stroke: #3a3520;
-  stroke-width: 1.5;
+  /* Keep the talent paths readable over the class artwork, including
+     branches whose neighbouring talents are not selected in this build. */
+  stroke: #a18d59;
+  stroke-width: 2;
+  stroke-opacity: 0.78;
   fill: none;
 }
 
 .talent-connection.connection-active {
   stroke: #ffb300;
-  stroke-width: 2;
+  stroke-width: 2.5;
+  stroke-opacity: 1;
 }
 
 /* ===== SVG Node Shapes ===== */
