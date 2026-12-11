@@ -82,7 +82,15 @@ function App(){
 
   const urlParsed = parsePath(window.location.pathname);
   const heroTreeParam = new URLSearchParams(window.location.search).get('heroTree');
-  const initialHeroTree = heroTreeParam && /^\d+$/.test(heroTreeParam) ? Number(heroTreeParam) : null;
+  const initialClassId = urlParsed.classId || loadPref('firestorm-class', 'deathknight');
+  const initialSpecId = urlParsed.specId || loadPref('firestorm-spec', 'frost');
+  const heroTreeMap = window.STATSCOMP && window.STATSCOMP.HERO_TREE_NUMERIC_IDS || {};
+  const heroTreeOptions = window.STATSCOMP && window.STATSCOMP.HERO_TREES_DATA &&
+    window.STATSCOMP.HERO_TREES_DATA[initialClassId] && window.STATSCOMP.HERO_TREES_DATA[initialClassId][initialSpecId] || [];
+  const initialHeroDefinition = heroTreeParam && heroTreeOptions.find(tree =>
+    tree.id.toLowerCase() === heroTreeParam.toLowerCase() || String(heroTreeMap[tree.id]) === heroTreeParam
+  );
+  const initialHeroTree = initialHeroDefinition ? Number(heroTreeMap[initialHeroDefinition.id]) : null;
 
   const initialMode = normalizeMode(urlParsed.mode || loadPref('firestorm-mode', 'raid'));
   const initialSection = (() => {
@@ -101,8 +109,8 @@ function App(){
     }
     return list[0].id; // всегда "Общее" (id='0')
   });
-  const [classId, setClassId] = useState(() => urlParsed.classId || loadPref('firestorm-class', 'deathknight'));
-  const [specId, setSpecId]   = useState(() => urlParsed.specId || loadPref('firestorm-spec', 'frost'));
+  const [classId, setClassId] = useState(initialClassId);
+  const [specId, setSpecId]   = useState(initialSpecId);
   const [healMetric, setHealMetric] = useState('hps');
   const [heroTree, setHeroTree] = useState(initialHeroTree);
 
@@ -130,8 +138,11 @@ function App(){
       path = `/rankings/${mode}/${seg}/${classId}/${specId}/stats`;
     } else if (section === 'about') path = '/about';
     const fullPath = BASE_PATH ? `/${BASE_PATH}${path}` : path;
-    const fullUrl = section === 'rankings' && heroTree != null
-      ? `${fullPath}?heroTree=${encodeURIComponent(heroTree)}`
+    const heroOptions = window.STATSCOMP && window.STATSCOMP.HERO_TREES_DATA &&
+      window.STATSCOMP.HERO_TREES_DATA[classId] && window.STATSCOMP.HERO_TREES_DATA[classId][specId] || [];
+    const heroDefinition = heroOptions.find(tree => Number(heroTreeMap[tree.id]) === Number(heroTree));
+    const fullUrl = section === 'rankings' && heroDefinition
+      ? `${fullPath}?heroTree=${encodeURIComponent(heroDefinition.id)}`
       : fullPath;
     if (`${window.location.pathname}${window.location.search}` !== fullUrl) {
       history.replaceState(null, '', fullUrl);
