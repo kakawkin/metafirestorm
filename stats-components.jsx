@@ -48,6 +48,40 @@ const SECONDARY_STAT_DEFS = [
   {key: 'versatility', label: 'Универсальность', color: '#4aa3ff'},
 ];
 
+function SecondaryStatsBlock({builds}) {
+  const rows = (Array.isArray(builds) ? builds : []).filter((build) => build && build.stats);
+  if (!rows.length) return null;
+
+  const formatPct = (value) => {
+    const number = Number(value);
+    return Number.isFinite(number) ? `${number.toFixed(1).replace(/\.0$/, '')}%` : '—';
+  };
+  const formatRating = (value) => {
+    const number = Number(value);
+    return Number.isFinite(number) ? Math.round(number).toLocaleString('ru-RU') : '—';
+  };
+
+  return (
+    <section className="talent-secondary-block" aria-label="Популярные вторичные характеристики">
+      <h3 className="talent-secondary-heading">Популярные вторичные характеристики</h3>
+      {rows.map((build, index) => (
+        <div className="talent-secondary-row" key={`${build.id ?? index}-${build.name || 'build'}`}>
+          <span className="talent-secondary-name">{build.name || 'Сочетание характеристик'}</span>
+          <span className="talent-secondary-pct">{formatPct(build.pct)}</span>
+          <div className="talent-secondary-values">
+            {SECONDARY_STAT_DEFS.map((stat) => (
+              <span className="talent-secondary-value" key={stat.key} style={{'--sc': stat.color}}>
+                <span>{stat.label}</span>
+                <b>{formatRating(build.stats[stat.key])}</b>
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 // ── Героические ветки ────────────────────────────────────────────────
 const HERO_TREES_DATA = {
   deathknight: {

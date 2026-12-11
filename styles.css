@@ -3315,6 +3315,7 @@ button {
   margin: 0 8px 12px;
   padding: 0 4px 12px;
   border-bottom: 1px solid var(--line);
+  overflow-x: auto;
 }
 
 .talent-secondary-heading {
@@ -3328,10 +3329,11 @@ button {
 
 .talent-secondary-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px 16px;
   padding: 8px 10px;
+  min-width: 760px;
   background: var(--class-raised-surface, var(--panel-2));
   border-left: 3px solid var(--line-gold);
   border-radius: 6px;
@@ -3342,7 +3344,7 @@ button {
 }
 
 .talent-secondary-name {
-  min-width: 100px;
+  flex: 0 0 112px;
   color: var(--ink);
   font-weight: 700;
 }
@@ -3352,17 +3354,11 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
-.talent-secondary-total {
-  color: var(--ink-mute);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .talent-secondary-values {
   display: grid;
   grid-template-columns: repeat(4, 14ch);
   gap: 6px 12px;
+  flex: 0 0 auto;
   margin-left: auto;
   overflow-x: auto;
 }
@@ -3466,7 +3462,7 @@ html,body{max-width:100%} body{overflow-x:clip} .fs-main{width:100%;min-width:0}
 .gear-stats-items,.gear-jewelry-items{flex-wrap:wrap}
 @media(max-width:960px){.mode-picker{grid-template-columns:repeat(2,minmax(0,1fr))}
  .gear-layout{grid-template-columns:minmax(0,1fr)}.gear-layout>*{width:100%}
- .talent-secondary-values{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ }
 @media(max-width:600px){
  .fs-main{padding:10px 12px 24px}.fs-header-inner{padding:10px 12px;gap:8px}
  .fs-header-actions{flex-wrap:wrap;gap:6px}
@@ -3492,7 +3488,7 @@ html,body{max-width:100%} body{overflow-x:clip} .fs-main{width:100%;min-width:0}
 @media(max-width:360px){.mode-picker{grid-template-columns:minmax(0,1fr)}
  .pl-server,.pl-h-server{display:none}
  .pl-head,.pl-row-main{grid-template-columns:26px minmax(0,1fr) 48px 20px}
- .talent-secondary-values{grid-template-columns:minmax(0,1fr)}}
+ }
 
 /* ─── Firestorm design system · phase 2 ───────────── */
 .item-name {

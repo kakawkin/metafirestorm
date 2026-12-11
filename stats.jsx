@@ -366,6 +366,7 @@ function StatsBlock({stats, statsOffline, players, playersLoading, classColor, c
       </nav>
 
       <div id="talent-preview" className="stats-anchor">
+        <SecondaryStatsBlock builds={stats.builds} />
         <TalentTreeIframeTest classId={classId} specId={specId} mode={mode} segment={segment} selectedHeroTree={selectedHeroTree} />
       </div>
       
