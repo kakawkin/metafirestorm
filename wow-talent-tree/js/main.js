@@ -54,7 +54,7 @@
 
   function loadTalentData(callback) {
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', 'data/talents.json', true);
+    xhr.open('GET', 'data/talents.json?v=2', true);
     xhr.onreadystatechange = function () {
       if (xhr.readyState === 4) {
         if (xhr.status === 200 || xhr.status === 0) {

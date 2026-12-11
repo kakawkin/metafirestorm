@@ -143,9 +143,11 @@ var TalentDecoder = (function () {
     console.log('[Decoder] Class:', treeData.className, 'Spec:', treeData.specName,
       'Nodes in order:', nodeOrder.length);
 
-    // 4. Build lookup from ALL specs of same class
+    // 4. Build a lookup from all class specs, then let the current spec's
+    // definitions override reused node IDs.
     var nodeLookup = {};
     var currentSpecNodeIds = {};
+    var subTreeNodeSet = {};
 
     for (var si = 0; si < talentData.length; si++) {
       if (talentData[si].classId === classId) {
@@ -156,6 +158,14 @@ var TalentDecoder = (function () {
             nodeLookup[arr[n].id] = arr[n];
           }
         }
+      }
+    }
+
+    var currentNodeGroups = ['classNodes', 'specNodes', 'heroNodes', 'subTreeNodes'];
+    for (var cg = 0; cg < currentNodeGroups.length; cg++) {
+      var currentNodes = treeData[currentNodeGroups[cg]] || [];
+      for (var cn = 0; cn < currentNodes.length; cn++) {
+        nodeLookup[currentNodes[cn].id] = currentNodes[cn];
       }
     }
 
@@ -180,6 +190,11 @@ var TalentDecoder = (function () {
       heroNodeSet[cHeroNodes[hi].id] = true;
       currentSpecNodeIds[cHeroNodes[hi].id] = true;
     }
+    var cSubTreeNodes = treeData.subTreeNodes || [];
+    for (var sti = 0; sti < cSubTreeNodes.length; sti++) {
+      subTreeNodeSet[cSubTreeNodes[sti].id] = true;
+      currentSpecNodeIds[cSubTreeNodes[sti].id] = true;
+    }
 
     console.log('[Decoder] Full class lookup size:', Object.keys(nodeLookup).length,
       'Current spec nodes:', Object.keys(currentSpecNodeIds).length);
@@ -197,6 +212,7 @@ var TalentDecoder = (function () {
     var heroPoints = 0;
 
     var selectedHeroNodeIds = [];
+    var selectedSubTreeId = null;
 
     for (var idx = 0; idx < rawNodes.length && idx < nodeOrder.length; idx++) {
       var rn = rawNodes[idx];
@@ -204,14 +220,22 @@ var TalentDecoder = (function () {
 
       var nodeId = nodeOrder[idx];
 
+      // The serialized node order includes nodes from other specializations.
+      // Ignore them before looking up metadata so reused IDs cannot leak data
+      // across specs.
+      if (!currentSpecNodeIds[nodeId]) continue;
+
       var info = nodeLookup[nodeId];
       if (!info) {
         console.warn('[Decoder] Unknown node ID:', nodeId, 'at index:', idx);
         continue;
       }
 
-      // Skip nodes that don't belong to current spec
-      if (!currentSpecNodeIds[nodeId]) {
+      if (subTreeNodeSet[nodeId]) {
+        var selectedSubTreeEntry = info.entries && info.entries[rn.choiceIdx];
+        if (rn.isPurchased && rn.isChoice && selectedSubTreeEntry && selectedSubTreeEntry.traitSubTreeId != null) {
+          selectedSubTreeId = Number(selectedSubTreeEntry.traitSubTreeId);
+        }
         continue;
       }
 
@@ -246,8 +270,7 @@ var TalentDecoder = (function () {
     }
 
     // 8. Determine active hero subTreeId
-    var selectedSubTreeId = null;
-    if (selectedHeroNodeIds.length > 0) {
+    if (selectedSubTreeId === null && selectedHeroNodeIds.length > 0) {
       var subTreeCounts = {};
       for (var sh = 0; sh < selectedHeroNodeIds.length; sh++) {
         var heroInfo = nodeLookup[selectedHeroNodeIds[sh]];
