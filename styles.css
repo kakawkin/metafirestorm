@@ -3349,9 +3349,11 @@ button {
   font-weight: 700;
 }
 
-.talent-secondary-pct {
+.talent-secondary-rank {
   color: var(--gold);
-  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .talent-secondary-values {

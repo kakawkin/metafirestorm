@@ -52,10 +52,6 @@ function SecondaryStatsBlock({builds}) {
   const rows = (Array.isArray(builds) ? builds : []).filter((build) => build && build.stats);
   if (!rows.length) return null;
 
-  const formatPct = (value) => {
-    const number = Number(value);
-    return Number.isFinite(number) ? `${number.toFixed(1).replace(/\.0$/, '')}%` : '—';
-  };
   const formatRating = (value) => {
     const number = Number(value);
     return Number.isFinite(number) ? Math.round(number).toLocaleString('ru-RU') : '—';
@@ -67,7 +63,7 @@ function SecondaryStatsBlock({builds}) {
       {rows.map((build, index) => (
         <div className="talent-secondary-row" key={`${build.id ?? index}-${build.name || 'build'}`}>
           <span className="talent-secondary-name">{build.name || 'Сочетание характеристик'}</span>
-          <span className="talent-secondary-pct">{formatPct(build.pct)}</span>
+          <span className="talent-secondary-rank">№{index + 1} по популярности</span>
           <div className="talent-secondary-values">
             {SECONDARY_STAT_DEFS.map((stat) => (
               <span className="talent-secondary-value" key={stat.key} style={{'--sc': stat.color}}>
