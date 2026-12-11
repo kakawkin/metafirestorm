@@ -3356,18 +3356,18 @@ button {
 
 .talent-secondary-values {
   display: grid;
-  grid-template-columns: repeat(4, 150px);
-  gap: 6px 12px;
+  grid-template-columns: repeat(4, max-content);
+  gap: 6px 14px;
   flex: 0 0 auto;
   margin-left: auto;
 }
 
 .talent-secondary-value {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 5ch;
+  display: inline-grid;
+  grid-template-columns: max-content 5ch;
   align-items: baseline;
   gap: 4px;
-  min-width: 0;
+  justify-content: start;
   color: var(--ink-mute);
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
@@ -3377,8 +3377,7 @@ button {
 
 .talent-secondary-value span {
   color: var(--sc);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .talent-secondary-value b {
