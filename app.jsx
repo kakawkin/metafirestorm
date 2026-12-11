@@ -81,6 +81,8 @@ function App(){
   }
 
   const urlParsed = parsePath(window.location.pathname);
+  const heroTreeParam = new URLSearchParams(window.location.search).get('heroTree');
+  const initialHeroTree = heroTreeParam && /^\d+$/.test(heroTreeParam) ? Number(heroTreeParam) : null;
 
   const initialMode = normalizeMode(urlParsed.mode || loadPref('firestorm-mode', 'raid'));
   const initialSection = (() => {
@@ -102,7 +104,7 @@ function App(){
   const [classId, setClassId] = useState(() => urlParsed.classId || loadPref('firestorm-class', 'deathknight'));
   const [specId, setSpecId]   = useState(() => urlParsed.specId || loadPref('firestorm-spec', 'frost'));
   const [healMetric, setHealMetric] = useState('hps');
-  const [heroTree, setHeroTree] = useState(null);
+  const [heroTree, setHeroTree] = useState(initialHeroTree);
 
   const cls = CLASSES.find(c=>c.id===classId) || CLASSES[0];
   const paletteColor = tuneClassColor(cls.color, DEFAULT_PALETTE);
@@ -128,10 +130,13 @@ function App(){
       path = `/rankings/${mode}/${seg}/${classId}/${specId}/stats`;
     } else if (section === 'about') path = '/about';
     const fullPath = BASE_PATH ? `/${BASE_PATH}${path}` : path;
-    if (window.location.pathname !== fullPath) {
-      history.replaceState(null, '', fullPath);
+    const fullUrl = section === 'rankings' && heroTree != null
+      ? `${fullPath}?heroTree=${encodeURIComponent(heroTree)}`
+      : fullPath;
+    if (`${window.location.pathname}${window.location.search}` !== fullUrl) {
+      history.replaceState(null, '', fullUrl);
     }
-  }, [section, mode, segment, classId, specId]);
+  }, [section, mode, segment, classId, specId, heroTree]);
 
   // ── Синхронизация состояния → localStorage (fallback) ───────────────────
   useEffect(() => { try { localStorage.setItem('firestorm-section', section); } catch (e) {} }, [section]);
