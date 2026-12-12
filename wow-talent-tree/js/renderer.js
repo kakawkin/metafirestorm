@@ -135,7 +135,7 @@ var TalentTreeRenderer = (function () {
   }
 
   function normalizePositions(nodes) {
-    var xs = normalizeAxis(nodes, 'posX');
+    var xs = normalizeHorizontalPositions(nodes);
     var ys = normalizeAxis(nodes, 'posY');
 
     return nodes.map(function (n) {
@@ -144,6 +144,87 @@ var TalentTreeRenderer = (function () {
         row: ys[n.posY]
       };
     });
+  }
+
+  // Keep nodes that sit between columns at their real relative position.
+  // Some hero trees (for example Hunter / Pack Leader) have a centered entry
+  // node at x=8100 while the four columns below it are at 7200/7800/8400/9000.
+  // Treating every distinct X as a separate column creates an artificial gap
+  // between the two middle columns. Infer the normal column step from repeated
+  // same-row gaps, then normalize coordinates continuously instead.
+  function normalizeHorizontalPositions(nodes) {
+    var rawValues = [];
+    var rowSlots = normalizeAxis(nodes, 'posY');
+    nodes.forEach(function (node) {
+      var x = Number(node.posX) || 0;
+      if (rawValues.indexOf(x) === -1) rawValues.push(x);
+    });
+    rawValues.sort(function (a, b) { return a - b; });
+
+    var values = [];
+    rawValues.forEach(function (value) {
+      var last = values.length ? values[values.length - 1] : null;
+      if (last === null || value - last > 30) values.push(value);
+    });
+
+    var rows = {};
+    nodes.forEach(function (node) {
+      var x = Number(node.posX) || 0;
+      var rowKey = String(rowSlots[node.posY]);
+      if (!rows[rowKey]) rows[rowKey] = [];
+      var representative = values[0];
+      for (var vi = 0; vi < values.length; vi++) {
+        if (Math.abs(values[vi] - x) <= 30) {
+          representative = values[vi];
+          break;
+        }
+      }
+      if (rows[rowKey].indexOf(representative) === -1) rows[rowKey].push(representative);
+    });
+
+    var gaps = [];
+    Object.keys(rows).forEach(function (rowKey) {
+      var rowValues = rows[rowKey].sort(function (a, b) { return a - b; });
+      for (var i = 1; i < rowValues.length; i++) {
+        var gap = rowValues[i] - rowValues[i - 1];
+        if (gap > 30) gaps.push(Math.round(gap / 30) * 30);
+      }
+    });
+    if (!gaps.length) {
+      for (var j = 1; j < values.length; j++) {
+        var fallbackGap = values[j] - values[j - 1];
+        if (fallbackGap > 30) gaps.push(Math.round(fallbackGap / 30) * 30);
+      }
+    }
+
+    var gapCounts = {};
+    gaps.forEach(function (gap) {
+      gapCounts[gap] = (gapCounts[gap] || 0) + 1;
+    });
+    var step = 600;
+    var bestCount = 0;
+    Object.keys(gapCounts).forEach(function (gapText) {
+      var gapValue = Number(gapText);
+      var count = gapCounts[gapText];
+      if (count > bestCount || (count === bestCount && gapValue < step)) {
+        step = gapValue;
+        bestCount = count;
+      }
+    });
+
+    var minX = values.length ? values[0] : 0;
+    var positions = {};
+    rawValues.forEach(function (value) {
+      var representative = values[0];
+      for (var k = 0; k < values.length; k++) {
+        if (Math.abs(values[k] - value) <= 30) {
+          representative = values[k];
+          break;
+        }
+      }
+      positions[value] = (representative - minX) / step;
+    });
+    return positions;
   }
 
   function normalizeAxis(nodes, key) {

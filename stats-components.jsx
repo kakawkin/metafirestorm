@@ -837,6 +837,7 @@ window.STATSCOMP = {
   fmtRating,
   formatHeroPct,
   SECONDARY_STAT_DEFS,
+  SecondaryStatsBlock,
   getContrastTextColor,
   getHeroTreeIconUrl,
   HERO_TREES_DATA,

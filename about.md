@@ -49,7 +49,7 @@ Raidbots - это сайт который позволяет облачно пр
 
 Не стоит путать что Raidbots это и есть симкрафт 
 
-Simulationcraft под версию 11.2.5 вы можете скачать по этой ссылке - http://downloads.simulationcraft.org/nightly/simc-1125.01.4588b13-win64.7z
+Simulationcraft под версию 11.2.5 вы можете скачать по этой ссылке - http://downloads.simulationcraft.org/nightly/simc-1205.01.ac79c0f-win64.7z
 
 Для работы тебе понадобится аддон SimulationCraft в самой игре. Он выгружает строку с твоей экипировкой, которую ты вставляешь в программу или на Raidbots.
 

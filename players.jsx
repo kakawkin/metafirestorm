@@ -178,7 +178,7 @@ function EquipSlot({slot, item, align='left'}){
 
 function PlayersList({players, classColor}){
   const [open, setOpen] = React.useState(null);
-  const [limit, setLimit] = React.useState(100);
+  const [limit, setLimit] = React.useState(25);
   const visible = players.slice(0, limit);
   return (
     <div className="players-list">

@@ -84,14 +84,19 @@ async function fetchJson(path){
   }
 }
 
-async function apiPlayers({mode, segment, classId, specId, limit=2000}){
+async function apiPlayers({mode, segment, classId, specId, heroTree, limit=2000}){
   const enc = (segment == null || segment == '0' || segment == 0) ? 'all' : segment;
   const url = `${_GH_REPO}/data/${mode}/${classId}/${specId}/${enc}_players.json`;
   try {
     const r = await fetch(url);
     if(!r.ok) throw new Error('HTTP '+r.status);
     const data = await r.json();
-    return { ok:true, data: data.slice(0, limit) };
+    const monkHeroTreeToDatabaseId = { 45: 65, 46: 66, 47: 64 };
+    const databaseHeroTree = classId === 'monk' ? (monkHeroTreeToDatabaseId[Number(heroTree)] || heroTree) : heroTree;
+    const filtered = databaseHeroTree == null || databaseHeroTree === ''
+      ? data
+      : data.filter(player => Number(player.hero_tree) === Number(databaseHeroTree));
+    return { ok:true, data: filtered.slice(0, limit) };
   } catch(e){
     return { ok:true, data: [], mock:true };
   }

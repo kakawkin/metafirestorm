@@ -276,12 +276,6 @@ function TalentTreeIframeTest({classId, specId, mode, segment, selectedHeroTree}
                 );
               })}
             </div>
-            <div className="talent-presets-count">В выборке: {Number(buildData.record_count || 0).toLocaleString('ru-RU')} записей с талантами</div>
-            {isAllEncounters && Array.isArray(buildData.missing_encounter_names) && buildData.missing_encounter_names.length > 0 && (
-              <div className="talent-presets-warning">
-                Нет собранных данных для: {buildData.missing_encounter_names.join(', ')}.
-              </div>
-            )}
             {Number(buildData.decoded_hero_tree_metadata_mismatches) > 0 && (
               <div className="talent-presets-warning">
                 В {Number(buildData.decoded_hero_tree_metadata_mismatches).toLocaleString('ru-RU')} записях ветка в папке сбора расходится с внутренним ID дерева талантов.

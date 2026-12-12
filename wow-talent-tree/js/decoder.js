@@ -9,9 +9,26 @@ var TalentDecoder = (function () {
   var nodeOrderData = null;
 
   function loadNodeOrder(callback) {
-    // nodeOrderData is no longer needed since we use fullNodeOrder from talents.json
     nodeOrderData = {};
-    setTimeout(function() { callback(null); }, 0);
+    // Keep the older Wowhead serialization order as a compatibility fallback:
+    // some WCL export strings were created before the current Raidbots tree
+    // order changed, and an empty tree hash cannot identify that older order.
+    if (typeof XMLHttpRequest === 'undefined') {
+      setTimeout(function() { callback(null); }, 0);
+      return;
+    }
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'data/wowhead-node-order.json?v=3', true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status === 200 || xhr.status === 0) {
+        try { nodeOrderData = JSON.parse(xhr.responseText); }
+        catch (e) { nodeOrderData = {}; }
+      }
+      callback(null);
+    };
+    xhr.onerror = function () { callback(null); };
+    xhr.send();
   }
 
   function BitReader(exportString) {
@@ -202,6 +219,64 @@ var TalentDecoder = (function () {
     // 6. Read all node states from bitstream
     var rawNodes = readAllNodes(reader, header.version);
     console.log('[Decoder] Raw nodes read:', rawNodes.length);
+
+    // WCL strings have a zeroed tree hash and some were serialized with the
+    // previous per-class node order. Prefer that order when it yields a more
+    // coherent hero tree (fewer nodes from the inactive tree, or more nodes
+    // in the selected tree). Use the chosen order for every tree so class and
+    // spec talents stay aligned with the same bit positions too.
+    var legacyOrder = nodeOrderData && nodeOrderData[classId] && nodeOrderData[classId].nodes;
+    function scoreHeroOrder(order) {
+      var selectedTreeId = null;
+      var selectedHeroIds = [];
+      for (var oi = 0; oi < rawNodes.length && oi < order.length; oi++) {
+        var state = rawNodes[oi];
+        if (!state.isSelected) continue;
+        var id = order[oi];
+        if (subTreeNodeSet[id]) {
+          var subtreeNode = nodeLookup[id];
+          var subtreeEntry = state.isPurchased && state.isChoice && subtreeNode && subtreeNode.entries
+            ? subtreeNode.entries[state.choiceIdx]
+            : null;
+          if (subtreeEntry && subtreeEntry.traitSubTreeId != null) {
+            selectedTreeId = Number(subtreeEntry.traitSubTreeId);
+          }
+        } else if (heroNodeSet[id]) {
+          selectedHeroIds.push(id);
+        }
+      }
+      if (selectedTreeId === null && selectedHeroIds.length) {
+        var counts = {};
+        selectedHeroIds.forEach(function (id) {
+          var info = nodeLookup[id];
+          if (info && info.subTreeId != null) counts[info.subTreeId] = (counts[info.subTreeId] || 0) + 1;
+        });
+        Object.keys(counts).forEach(function (id) {
+          if (selectedTreeId === null || counts[id] > counts[selectedTreeId]) selectedTreeId = Number(id);
+        });
+      }
+      var active = 0;
+      var inactive = 0;
+      selectedHeroIds.forEach(function (id) {
+        var info = nodeLookup[id];
+        if (!info || info.subTreeId == null) return;
+        if (Number(info.subTreeId) === selectedTreeId) active++;
+        else inactive++;
+      });
+      return { treeId: selectedTreeId, active: active, inactive: inactive };
+    }
+    if (legacyOrder && legacyOrder.length) {
+      var currentHeroOrderScore = scoreHeroOrder(nodeOrder);
+      var legacyHeroOrderScore = scoreHeroOrder(legacyOrder);
+      var legacyIsBetter = legacyHeroOrderScore.inactive < currentHeroOrderScore.inactive ||
+        (legacyHeroOrderScore.inactive === currentHeroOrderScore.inactive &&
+          legacyHeroOrderScore.active > currentHeroOrderScore.active);
+      if (legacyIsBetter && legacyHeroOrderScore.active > 0) {
+        nodeOrder = legacyOrder;
+        console.log('[Decoder] Using previous node order for a more complete hero tree:',
+          currentHeroOrderScore, '→', legacyHeroOrderScore);
+      }
+    }
 
     // 7. Map raw states to node IDs and build selections
     var classSelections = {};

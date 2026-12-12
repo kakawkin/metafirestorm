@@ -264,7 +264,7 @@ function App(){
     if(section !== 'rankings') return;
     let cancel = false;
     setPlayersLoading(true);
-    apiPlayers({mode, segment, classId, specId, metric: effectiveMetric, limit: 200}).then(res=>{
+    apiPlayers({mode, segment, classId, specId, metric: effectiveMetric, heroTree, limit: 200}).then(res=>{
       if(cancel) return;
       if(res.ok){
         const normalized = (res.data || []).map(normalizePlayer);
@@ -275,7 +275,7 @@ function App(){
       setPlayersLoading(false);
     });
     return ()=>{ cancel = true; };
-  }, [section, mode, segment, classId, specId, effectiveMetric]);
+  }, [section, mode, segment, classId, specId, effectiveMetric, heroTree]);
 
   return (
     <div className={`firestorm-app class-theme-${classId}`} style={{'--class-color': paletteColor}}>
