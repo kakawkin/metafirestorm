@@ -2,6 +2,44 @@
 const { useState, useEffect } = React;
 const DEFAULT_PALETTE = {brightness:18, contrast:84, red:0, green:0, blue:0, whiteColor:'#FFFFFF', whiteAmount:15, mixColor:'#000000', mixAmount:50};
 
+window.FS_I18N = window.FS_I18N || (function(){
+  const supported = ['ru', 'en', 'es'];
+  let dictionary = {};
+  let activeLocale = 'ru';
+  function basePath(){
+    if (location.hostname.indexOf('github.io') === -1) return '';
+    const first = location.pathname.split('/').filter(Boolean)[0];
+    return first ? `/${first}` : '';
+  }
+  function detect(){
+    try {
+      const saved = localStorage.getItem('firestorm-language');
+      if (supported.includes(saved)) return saved;
+    } catch (e) {}
+    const browserLanguage = String((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
+    if (browserLanguage.startsWith('ru')) return 'ru';
+    if (browserLanguage.startsWith('es')) return 'es';
+    return 'en';
+  }
+  async function load(locale){
+    if (locale === 'ru') return {};
+    const response = await fetch(`${basePath()}/locales/${locale}.json`);
+    if (!response.ok) throw new Error(`Could not load ${locale} translations`);
+    return response.json();
+  }
+  function t(key, fallback, params){
+    let value = dictionary;
+    for (const part of String(key || '').split('.')) value = value && value[part];
+    if (typeof value !== 'string') value = fallback == null ? key : fallback;
+    return String(value).replace(/\{\{(\w+)\}\}/g, (_, name) => params && params[name] != null ? String(params[name]) : `{{${name}}}`);
+  }
+  function set(locale, data){ activeLocale = locale; dictionary = data || {}; }
+  function domain(){ return activeLocale === 'ru' ? 'ru' : activeLocale === 'es' ? 'es' : 'www'; }
+  function tooltipLocale(){ return activeLocale === 'ru' ? 8 : activeLocale === 'es' ? 6 : 0; }
+  return { detect, load, set, t, domain, tooltipLocale, get locale(){ return activeLocale; } };
+})();
+window.tr = (key, fallback, params) => window.FS_I18N.t(key, fallback, params);
+
 function colorToRgb(color){
   const hex = String(color || '#000000').replace('#', '');
   const normalized = hex.length === 3 ? hex.split('').map(ch => ch + ch).join('') : hex;
@@ -83,6 +121,8 @@ function App(){
   const urlParsed = parsePath(window.location.pathname);
   const heroTreeParam = new URLSearchParams(window.location.search).get('heroTree');
   const initialClassId = urlParsed.classId || loadPref('firestorm-class', 'deathknight');
+  const [locale, setLocale] = useState(() => window.FS_I18N.detect());
+  const [activeLocale, setActiveLocale] = useState('ru');
   const initialSpecId = urlParsed.specId || loadPref('firestorm-spec', 'frost');
   const heroTreeMap = window.STATSCOMP && window.STATSCOMP.HERO_TREE_NUMERIC_IDS || {};
   const heroTreeOptions = window.STATSCOMP && window.STATSCOMP.HERO_TREES_DATA &&
@@ -113,6 +153,37 @@ function App(){
   const [specId, setSpecId]   = useState(initialSpecId);
   const [healMetric, setHealMetric] = useState('hps');
   const [heroTree, setHeroTree] = useState(initialHeroTree);
+
+  useEffect(() => {
+    let cancelled = false;
+    window.FS_I18N.load(locale).then(data => {
+      if (cancelled) return;
+      window.FS_I18N.set(locale, data);
+      setActiveLocale(locale);
+      document.documentElement.lang = locale;
+      document.title = window.tr('site.title', 'Firestorm — Статистика и рейтинги');
+    }).catch(error => {
+      console.error('Translation load failed:', error);
+      if (!cancelled) {
+        window.FS_I18N.set('ru', {});
+        setActiveLocale('ru');
+      }
+    });
+    return () => { cancelled = true; };
+  }, [locale]);
+
+  useEffect(() => {
+    if (window.$WowheadPower && typeof window.$WowheadPower.refreshLinks === 'function') {
+      window.$WowheadPower.refreshLinks();
+    }
+  }, [activeLocale]);
+
+  const changeLocale = (event) => {
+    const nextLocale = event.target.value;
+    if (!['ru', 'en', 'es'].includes(nextLocale)) return;
+    try { localStorage.setItem('firestorm-language', nextLocale); } catch (e) {}
+    setLocale(nextLocale);
+  };
 
   const cls = CLASSES.find(c=>c.id===classId) || CLASSES[0];
   const paletteColor = tuneClassColor(cls.color, DEFAULT_PALETTE);
@@ -170,21 +241,22 @@ function App(){
     if (section !== 'about') return;
     let cancel = false;
     setAboutLoading(true);
-    const aboutPath = `${BASE_PATH ? `/${BASE_PATH}` : ''}/about.md`;
+    const aboutFile = activeLocale === 'ru' ? 'about.md' : `locales/about.${activeLocale}.md`;
+    const aboutPath = `${BASE_PATH ? `/${BASE_PATH}` : ''}/${aboutFile}`;
     fetch(aboutPath)
       .then(response => {
-        if (!response.ok) throw new Error('Не удалось загрузить about.md');
+        if (!response.ok) throw new Error(window.tr('messages.aboutLoadError', 'Не удалось загрузить about.md'));
         return response.text();
       })
       .then(markdown => {
         if (!cancel) setAboutHtml(window.marked ? window.marked.parse(markdown) : markdown);
       })
       .catch(() => {
-        if (!cancel) setAboutHtml('<h1>О сайте</h1><p>Не удалось загрузить описание сайта.</p>');
+        if (!cancel) setAboutHtml(`<h1>${window.tr('messages.aboutHeading','О сайте')}</h1><p>${window.tr('messages.aboutDescriptionError','Не удалось загрузить описание сайта.')}</p>`);
       })
       .finally(() => { if (!cancel) setAboutLoading(false); });
     return () => { cancel = true; };
-  }, [section, BASE_PATH]);
+  }, [section, BASE_PATH, activeLocale]);
 
   // when mode flips, reset segment to first of that mode's list
   // ВАЖНО: при первой загрузке этот эффект не должен затирать восстановленный segment.
@@ -283,14 +355,20 @@ function App(){
         <div className="fs-header-inner">
           <img src="logo.png" alt="Firestorm" className="fs-logo"/>
           <nav className="fs-nav">
-            <a className={`fs-nav-link ${section==='rankings'?'on':''}`} onClick={e=>{e.preventDefault(); setSection('rankings');}} href="#">Рейтинги</a>
-            <a className={`fs-nav-link ${section==='about'?'on':''}`} onClick={e=>{e.preventDefault(); setSection('about');}} href="#">О сайте</a>
+            <a className={`fs-nav-link ${section==='rankings'?'on':''}`} onClick={e=>{e.preventDefault(); setSection('rankings');}} href="#">{window.tr('site.navRankings','Рейтинги')}</a>
+            <a className={`fs-nav-link ${section==='about'?'on':''}`} onClick={e=>{e.preventDefault(); setSection('about');}} href="#">{window.tr('site.about','О сайте')}</a>
           </nav>
           <div className="fs-header-actions">
-            <button className="donate-trigger" onClick={() => setDonateOpen(true)}>💰 Поддержать автора</button>
-            <button className="feedback-trigger" onClick={() => setFeedbackOpen(true)}>
-              💬 Обратная связь
-            </button>
+            <label className="language-switch" title={window.tr('site.language','Язык')}>
+              <span className="language-switch-label">{window.tr('site.language','Язык')}</span>
+              <select aria-label={window.tr('site.language','Язык')} value={locale} onChange={changeLocale}>
+                <option value="ru">Русский</option>
+                <option value="en">English</option>
+                <option value="es">Español</option>
+              </select>
+            </label>
+            <button className="donate-trigger" onClick={() => setDonateOpen(true)}>{window.tr('site.supportAuthor','💰 Поддержать автора')}</button>
+            <button className="feedback-trigger" onClick={() => setFeedbackOpen(true)}>{window.tr('site.feedback','💬 Обратная связь')}</button>
           </div>
         </div>
       </header>
@@ -306,7 +384,7 @@ function App(){
               setClass={handleSetClass} setSpec={handleSetSpec}/>
             
             {loading ? (
-              <div className="fs-loading">Загрузка статистики…</div>
+              <div className="fs-loading">{window.tr('site.loadingStats','Загрузка статистики…')}</div>
             ) : (
               <window.STATS.StatsBlock 
                 stats={stats}
@@ -330,7 +408,7 @@ function App(){
         {section === 'about' && (
           <section className="guide-content about-page">
             {aboutLoading
-              ? <div className="fs-loading">Загрузка…</div>
+              ? <div className="fs-loading">{window.tr('site.loading','Загрузка…')}</div>
               : <div dangerouslySetInnerHTML={{ __html: aboutHtml }} />}
           </section>
         )}

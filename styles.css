@@ -165,6 +165,29 @@ button {
   gap: 12px;
 }
 
+.language-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-mute);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.language-switch select {
+  min-width: 88px;
+  padding: 7px 24px 7px 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--bg-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.language-switch select:hover { border-color: var(--accent); }
+
 .fs-logo {
   height: 48px;
   display: block;
@@ -3409,6 +3432,8 @@ button {
 }
 
 @media (max-width: 600px) {
+  .language-switch-label { display: none; }
+  .language-switch select { min-width: 72px; }
   .fs-nav {
     flex-wrap: wrap;
   }

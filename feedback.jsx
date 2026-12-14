@@ -13,7 +13,7 @@ function FeedbackModal({isOpen, onClose}) {
     e.preventDefault();
     
     if (!message.trim()) {
-      alert('Пожалуйста, напишите сообщение');
+      alert(window.tr('messages.playerNameRequired','Пожалуйста, напишите сообщение'));
       return;
     }
 
@@ -25,9 +25,10 @@ function FeedbackModal({isOpen, onClose}) {
       // Используем GET + mode: 'no-cors' — браузер не проверяет CORS,
       // запрос доходит до сервера, но response не читаем (opaque).
       const params = new URLSearchParams();
-      params.set('name', name.trim() || 'Аноним');
+      params.set('name', name.trim() || window.tr('messages.anonymous','Аноним'));
       params.set('message', message.trim());
-      params.set('date', new Date().toLocaleString('ru-RU'));
+      const dateLocale = window.FS_I18N.locale === 'es' ? 'es-ES' : window.FS_I18N.locale === 'en' ? 'en-US' : 'ru-RU';
+      params.set('date', new Date().toLocaleString(dateLocale));
       
       await fetch(FEEDBACK_PROXY_URL + '?' + params.toString(), {
         method: 'GET',
@@ -57,35 +58,35 @@ function FeedbackModal({isOpen, onClose}) {
     <div className="feedback-overlay" onClick={onClose}>
       <div className="feedback-modal" onClick={(e) => e.stopPropagation()}>
         <div className="feedback-header">
-          <h2 className="feedback-title">💬 Обратная связь</h2>
+          <h2 className="feedback-title">{window.tr('site.feedback','💬 Обратная связь')}</h2>
           <button className="feedback-close" onClick={onClose}>✕</button>
         </div>
 
         <p className="feedback-hint">
-          Если есть предложения по наполнению, то можете указать в поле имя свой ник в Discord, чтобы я мог с вами связаться.
+          {window.tr('messages.feedbackHint','Если есть предложения по наполнению, то можете указать в поле имя свой ник в Discord, чтобы я мог с вами связаться.')}
         </p>
 
         <form onSubmit={handleSubmit} className="feedback-form">
           <div className="feedback-field">
-            <label className="feedback-label">Ваше имя (необязательно)</label>
+            <label className="feedback-label">{window.tr('messages.nameOptional','Ваше имя (необязательно)')}</label>
             <input
               type="text"
               className="feedback-input"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Аноним"
+              placeholder={window.tr('messages.anonymous','Аноним')}
               maxLength={50}
               disabled={sending}
             />
           </div>
 
           <div className="feedback-field">
-            <label className="feedback-label">Сообщение *</label>
+            <label className="feedback-label">{window.tr('messages.messageRequired','Сообщение *')}</label>
             <textarea
               className="feedback-textarea"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Ваши предложения, баг-репорты, пожелания..."
+              placeholder={window.tr('messages.feedbackPlaceholder','Ваши предложения, баг-репорты, пожелания...')}
               rows={6}
               maxLength={1000}
               disabled={sending}
@@ -96,13 +97,13 @@ function FeedbackModal({isOpen, onClose}) {
 
           {status === 'success' && (
             <div className="feedback-status feedback-success">
-              ✓ Сообщение отправлено! Спасибо за обратную связь!
+              {window.tr('messages.feedbackSent','✓ Сообщение отправлено! Спасибо за обратную связь!')}
             </div>
           )}
 
           {status === 'error' && (
             <div className="feedback-status feedback-error">
-              ✗ Ошибка отправки. Попробуйте позже или напишите напрямую в Discord.
+              {window.tr('messages.feedbackError','✗ Ошибка отправки. Попробуйте позже или напишите напрямую в Discord.')}
             </div>
           )}
 
@@ -112,13 +113,13 @@ function FeedbackModal({isOpen, onClose}) {
               className="feedback-btn feedback-btn-cancel"
               onClick={onClose}
               disabled={sending}>
-              Отмена
+              {window.tr('messages.cancel','Отмена')}
             </button>
             <button
               type="submit"
               className="feedback-btn feedback-btn-submit"
               disabled={sending}>
-              {sending ? 'Отправка...' : 'Отправить'}
+              {sending ? window.tr('messages.sending','Отправка...') : window.tr('messages.send','Отправить')}
             </button>
           </div>
         </form>

@@ -18,7 +18,8 @@ const PRIMARY_STAT_LABELS = {
 
 function fmtRating(v){
   if(v == null || isNaN(v)) return '—';
-  return v.toLocaleString('ru-RU');
+  const locale = window.FS_I18N && window.FS_I18N.locale === 'es' ? 'es-ES' : window.FS_I18N && window.FS_I18N.locale === 'en' ? 'en-US' : 'ru-RU';
+  return v.toLocaleString(locale);
 }
 
 function formatHeroPct(pct) {
@@ -54,20 +55,21 @@ function SecondaryStatsBlock({builds}) {
 
   const formatRating = (value) => {
     const number = Number(value);
-    return Number.isFinite(number) ? Math.round(number).toLocaleString('ru-RU') : '—';
+    const locale = window.FS_I18N && window.FS_I18N.locale === 'es' ? 'es-ES' : window.FS_I18N && window.FS_I18N.locale === 'en' ? 'en-US' : 'ru-RU';
+    return Number.isFinite(number) ? Math.round(number).toLocaleString(locale) : '—';
   };
 
   return (
-    <section className="talent-secondary-block" aria-label="Популярные вторичные характеристики">
-      <h3 className="talent-secondary-heading">Популярные вторичные характеристики</h3>
+    <section className="talent-secondary-block" aria-label={window.tr('stats.topSecondary','Популярные вторичные характеристики')}>
+      <h3 className="talent-secondary-heading">{window.tr('stats.topSecondary','Популярные вторичные характеристики')}</h3>
       {rows.map((build, index) => (
         <div className="talent-secondary-row" key={`${build.id ?? index}-${build.name || 'build'}`}>
-          <span className="talent-secondary-name">{build.name || 'Сочетание характеристик'}</span>
-          <span className="talent-secondary-rank">№{index + 1} по популярности</span>
+          <span className="talent-secondary-name">{build.name || window.tr('stats.statCombo','Сочетание характеристик')}</span>
+          <span className="talent-secondary-rank">{window.tr(index === 0 ? 'stats.rankOne' : 'stats.rankTwo', `№${index + 1} по популярности`)}</span>
           <div className="talent-secondary-values">
             {SECONDARY_STAT_DEFS.map((stat) => (
               <span className="talent-secondary-value" key={stat.key} style={{'--sc': stat.color}}>
-                <span>{stat.label}</span>
+                <span>{window.tr(`stats.${stat.key}`,stat.label)}</span>
                 <b>{formatRating(build.stats[stat.key])}</b>
               </span>
             ))}
@@ -315,13 +317,14 @@ function HeroTreesBlock({ classId, specId, classColor, heroTrees, selectedHeroTr
   const popularity = Object.fromEntries((heroTrees || []).map((tree) => [tree.id, tree.pct]));
 
   return (
-    <div className="hero-trees-block" role="group" aria-label="Фильтр по героической ветке">
+    <div className="hero-trees-block" role="group" aria-label={window.tr('sections.heroTreeFilter','Фильтр по героической ветке')}>
       {trees.map((tree, idx) => {
         const iconSrc = getHeroTreeIconUrl(classId, specId, tree.id);
         const isLeft = idx === 0;
         const numericId = HERO_TREE_NUMERIC_IDS[tree.id];
         const isSelected = String(selectedHeroTree) === String(numericId);
         const branchPct = popularity[tree.id];
+        const treeName = window.tr(`heroTrees.${tree.id}`,tree.name);
         return (
           <button
             type="button"
@@ -332,10 +335,10 @@ function HeroTreesBlock({ classId, specId, classColor, heroTrees, selectedHeroTr
           >
             {isLeft ? (
               <>
-                <span className="hero-tree-name">{tree.name}</span>
+                <span className="hero-tree-name">{treeName}</span>
                 <img
                   src={iconSrc}
-                  alt={tree.name}
+                  alt={treeName}
                   className="hero-tree-icon"
                   width="42"
                   height="42"
@@ -346,13 +349,13 @@ function HeroTreesBlock({ classId, specId, classColor, heroTrees, selectedHeroTr
               <>
                 <img
                   src={iconSrc}
-                  alt={tree.name}
+                  alt={treeName}
                   className="hero-tree-icon"
                   width="42"
                   height="42"
                   loading="lazy"
                 />
-                <span className="hero-tree-name">{tree.name}</span>
+                <span className="hero-tree-name">{treeName}</span>
               </>
             )}
             {branchPct != null && <span className="hero-tree-pct">{branchPct}%</span>}
@@ -377,7 +380,7 @@ function AllSlotsGrid({allSlots, classColor}){
     
     return (
       <div key={slotKey} className="gear-slot-tile">
-        <div className="gear-slot-name">{SLOT_LABELS[slotKey]}</div>
+        <div className="gear-slot-name">{window.tr(`slots.${slotKey}`,SLOT_LABELS[slotKey])}</div>
         <div className="gear-slot-items">
           {items.map((row, i) => (
             <div key={i} className="gear-item-col">
@@ -394,7 +397,7 @@ function AllSlotsGrid({allSlots, classColor}){
   
   return (
     <div className="all-slots-grid">
-      <div className="all-slots-title">Популярная экипировка по слотам</div>
+      <div className="all-slots-title">{window.tr('sections.popularGear','Популярная экипировка по слотам')}</div>
       <div className="gear-slots-wrap">
         {slots.map(renderSlot)}
       </div>
@@ -414,11 +417,11 @@ function GearStatsPanel({weapon, offHand, tierStats, jewelryCombos, trinkets, em
   
   return (
     <div className="gear-stats-panel">
-      <div className="gear-stats-title">Топ итемы</div>
+      <div className="gear-stats-title">{window.tr('sections.topItems','Топ итемы')}</div>
       
       {topWeapons.length > 0 && (
         <div className="gear-stats-row">
-          <div className="gear-stats-row-title">Топ 5 оружий</div>
+          <div className="gear-stats-row-title">{window.tr('sections.topWeapons','Топ 5 оружий')}</div>
           <div className="gear-stats-items">
             {topWeapons.map((row, i) => (
               <div key={i} className="gear-stats-item">
@@ -434,7 +437,7 @@ function GearStatsPanel({weapon, offHand, tierStats, jewelryCombos, trinkets, em
       
       {topOffHand.length > 0 && (
         <div className="gear-stats-row">
-          <div className="gear-stats-row-title">Топ 5 второго оружия/щита</div>
+          <div className="gear-stats-row-title">{window.tr('sections.topOffhands','Топ 5 второго оружия/щита')}</div>
           <div className="gear-stats-items">
             {topOffHand.map((row, i) => (
               <div key={i} className="gear-stats-item">
@@ -450,7 +453,7 @@ function GearStatsPanel({weapon, offHand, tierStats, jewelryCombos, trinkets, em
       
       {topTrinkets.length > 0 && (
         <div className="gear-stats-row">
-          <div className="gear-stats-row-title">Топ 5 тринкетов</div>
+          <div className="gear-stats-row-title">{window.tr('sections.topTrinkets','Топ 5 тринкетов')}</div>
           <div className="gear-stats-items">
             {topTrinkets.map((row, i) => (
               <div key={i} className="gear-stats-item">
@@ -472,13 +475,13 @@ function GearStatsPanel({weapon, offHand, tierStats, jewelryCombos, trinkets, em
       
       {sortedTier.length > 0 && (
         <div className="gear-stats-row">
-          <div className="gear-stats-row-title">Тир-сет по слотам</div>
+          <div className="gear-stats-row-title">{window.tr('sections.tierSet','Тир-сет по слотам')}</div>
           <div className="gear-stats-tier">
             {sortedTier.map((stat, i) => (
               <div key={i} className="gear-tier-item">
                 {stat.item && <ItemIcon item={stat.item} size={48} />}
                 <div className="gear-tier-info">
-                  <div className="gear-tier-slot">{stat.slot}</div>
+                  <div className="gear-tier-slot">{window.tr(`slots.${stat.slotKey}`,stat.slot)}</div>
                   <div className="gear-tier-pct" style={{color: classColor}}>
                     {roundPct(stat.pct)}%
                   </div>
@@ -491,24 +494,24 @@ function GearStatsPanel({weapon, offHand, tierStats, jewelryCombos, trinkets, em
 
       {jewelryCombos && jewelryCombos.length > 0 && (
         <div className="gear-stats-row">
-          <div className="gear-stats-row-title">Топ бижутерии (Шея + Кольца)</div>
+          <div className="gear-stats-row-title">{window.tr('sections.topJewelry','Топ бижутерии (Шея + Кольца)')}</div>
           <div className="gear-jewelry-list">
             {jewelryCombos.map((combo, i) => (
               <div key={i} className="gear-jewelry-card">
                 <div className="gear-jewelry-items">
                   <div className="gear-jewelry-item-box">
                     <ItemIcon item={combo.neck} size={42}/>
-                    <span className="gear-jewelry-slot-badge">Шея</span>
+                    <span className="gear-jewelry-slot-badge">{window.tr('slots.neck','Шея')}</span>
                   </div>
                   <span className="gear-jewelry-plus">+</span>
                   <div className="gear-jewelry-item-box">
                     <ItemIcon item={combo.ring1} size={42}/>
-                    <span className="gear-jewelry-slot-badge">Палец</span>
+                    <span className="gear-jewelry-slot-badge">{window.tr('slots.finger','Палец')}</span>
                   </div>
                   <span className="gear-jewelry-plus">+</span>
                   <div className="gear-jewelry-item-box">
                     <ItemIcon item={combo.ring2} size={42}/>
-                    <span className="gear-jewelry-slot-badge">Палец</span>
+                    <span className="gear-jewelry-slot-badge">{window.tr('slots.finger','Палец')}</span>
                   </div>
                 </div>
                 <div className="gear-jewelry-pct" style={{color: classColor}}>
@@ -555,7 +558,7 @@ function BestEnchants({enchants, weaponEnchantCombos, classColor}){
     const ench = bySlot[slotKey];
     if(ench) {
       tableRows.push({
-        slotLabel: SLOT_LABELS[slotKey] || slotKey,
+        slotLabel: window.tr(`slots.${slotKey}`,SLOT_LABELS[slotKey] || slotKey),
         type: 'armor',
         ench: ench
       });
@@ -566,7 +569,9 @@ function BestEnchants({enchants, weaponEnchantCombos, classColor}){
   if(hasCombos) {
     weaponEnchantCombos.forEach((combo, idx) => {
       if(idx === 0 || combo.pct >= 0.05) {
-        const slotLabel = (idx === 0) ? 'Оружие' : 'Оружие (альт.)';
+        const slotLabel = (idx === 0)
+          ? window.tr('slots.weapon','Оружие')
+          : window.tr('slots.alternateWeapon','Оружие (альт.)');
         tableRows.push({
           slotLabel: slotLabel,
           type: 'weapon',
@@ -596,7 +601,7 @@ function BestEnchants({enchants, weaponEnchantCombos, classColor}){
     return enchUrl ? (
       <a 
         href={enchUrl}
-        data-wowhead={`spell=${ench.spellId}`}
+        data-wowhead={`spell=${ench.spellId}&domain=${window.FS_I18N.domain()}`}
         className="enchant-name-link"
       >
         {content}
@@ -631,7 +636,7 @@ function BestEnchants({enchants, weaponEnchantCombos, classColor}){
                 {i > 0 && <span className="weapon-combo-separator"> + </span>}
                 <a
                   href={`https://www.wowhead.com/ru/spell=${e.spellId}`}
-                  data-wowhead={`spell=${e.spellId}`}
+                  data-wowhead={`spell=${e.spellId}&domain=${window.FS_I18N.domain()}`}
                   className="enchant-name-text"
                 >
                   {e.name}
@@ -647,14 +652,14 @@ function BestEnchants({enchants, weaponEnchantCombos, classColor}){
 
   return (
     <div id="enchants-section" className="stat-section stats-anchor">
-      <div className="stat-section-title">Лучшие чарки</div>
+      <div className="stat-section-title">{window.tr('sections.bestEnchants','Лучшие чарки')}</div>
       <div className="enchants-table-wrap">
         <table className="enchants-table">
           <thead>
             <tr>
-              <th className="enchants-th-slot">Слот</th>
-              <th className="enchants-th-name">Чары</th>
-              <th className="enchants-th-pct">Популярность</th>
+              <th className="enchants-th-slot">{window.tr('sections.slot','Слот')}</th>
+              <th className="enchants-th-name">{window.tr('sections.enchantments','Чары')}</th>
+              <th className="enchants-th-pct">{window.tr('stats.popularity','Популярность')}</th>
             </tr>
           </thead>
           <tbody>
@@ -732,7 +737,7 @@ function BestEmbellishmentsCompact({embellishmentPairs, playerCount, classColor}
   
   return (
     <div className="gear-stats-row">
-      <div className="gear-stats-row-title">Топ 3 Embellishments</div>
+      <div className="gear-stats-row-title">{window.tr('sections.topEmbellishments','Топ 3 Embellishments')}</div>
       <div className="gear-stats-items">
         {topPairs.map((pair, i) => {
           const itemId1 = pair.emb1 && (pair.emb1.itemId ?? pair.emb1.item_id);
@@ -744,7 +749,7 @@ function BestEmbellishmentsCompact({embellishmentPairs, playerCount, classColor}
                 <a 
                   href={`https://www.wowhead.com/ru/item=${itemId1}`}
                   className="emb-pair-icon-link"
-                  data-wowhead={`item=${itemId1}`}
+                  data-wowhead={`item=${itemId1}&domain=${window.FS_I18N.domain()}`}
                   data-wh-rename-link="false"
                   title={pair.emb1.name}
                 >
@@ -759,7 +764,7 @@ function BestEmbellishmentsCompact({embellishmentPairs, playerCount, classColor}
                 <a 
                   href={`https://www.wowhead.com/ru/item=${itemId2}`}
                   className="emb-pair-icon-link"
-                  data-wowhead={`item=${itemId2}`}
+                  data-wowhead={`item=${itemId2}&domain=${window.FS_I18N.domain()}`}
                   data-wh-rename-link="false"
                   title={pair.emb2.name}
                 >
@@ -813,7 +818,7 @@ function TrinketsRow({items, classColor}){
   const { ItemIcon, ItemName } = window.UI;
   return (
     <div className="stats-row">
-      <div className="stats-row-title">Популярные аксессуары</div>
+      <div className="stats-row-title">{window.tr('sections.popularAccessories','Популярные аксессуары')}</div>
       <div className="trinkets-row">
         {items.map((row,i)=>{
           const k = row.item?.itemId || i;

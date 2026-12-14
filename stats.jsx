@@ -9,7 +9,7 @@ function PlayersRanking({players, playersLoading, classColor}){
     const byId = new Map();
     for (const player of players || []) {
       const item = player.equipment && player.equipment[filter.slot];
-      if (item && item.itemId && !byId.has(item.itemId)) byId.set(item.itemId, {id: item.itemId, name: item.itemName || `Предмет #${item.itemId}`});
+      if (item && item.itemId && !byId.has(item.itemId)) byId.set(item.itemId, {id: item.itemId, name: item.itemName || `${window.tr('sections.item','Предмет')} #${item.itemId}`});
     }
     return [...byId.values()].sort((a,b) => a.name.localeCompare(b.name, 'ru'));
   }), [players, filters]);
@@ -35,25 +35,25 @@ function PlayersRanking({players, playersLoading, classColor}){
 
   return (
     <section id="players-section" className="players-section stats-anchor">
-      <h2 className="players-section-title">Топ игроков</h2>
+      <h2 className="players-section-title">{window.tr('sections.topPlayers','Топ игроков')}</h2>
       <div className="pl-gear-filter">
         <div className="pl-gear-filter-heading">
-          <span className="pl-gear-filter-title">Поиск по экипировке</span>
-          {filters.some(filter => filter.selectedItem) && <span className="pl-gear-filter-count">Найдено: {filteredPlayers.length}</span>}
+          <span className="pl-gear-filter-title">{window.tr('sections.searchGear','Поиск по экипировке')}</span>
+          {filters.some(filter => filter.selectedItem) && <span className="pl-gear-filter-count">{window.tr('sections.foundCount','Найдено: {{count}}',{count:filteredPlayers.length})}</span>}
         </div>
         <div className="pl-gear-filter-rows">
           {filters.map((filter, index) => (
             <div className="pl-gear-filter-row" key={`gear-filter-${index}`}>
               <label className="pl-gear-control">
-                <span>Слот</span>
+                <span>{window.tr('sections.slot','Слот')}</span>
                 <select value={filter.slot} onChange={event => updateFilter(index, {slot: event.target.value, query: '', selectedItem: null, suggestionsOpen: false})}>
                   {ALL_SLOTS.filter(key => !filters.some((other, otherIndex) => otherIndex !== index && other.slot === key)).map(key => <option key={key} value={key}>{SLOT_LABELS[key]}</option>)}
                 </select>
               </label>
               <label className="pl-gear-control pl-gear-item-control">
-                <span>Предмет</span>
+                <span>{window.tr('sections.item','Предмет')}</span>
                 <div className="pl-gear-search-wrap">
-                  <input type="search" value={filter.query} placeholder="Введите название или ID предмета" autoComplete="off"
+                <input type="search" value={filter.query} placeholder={window.tr('sections.typeItemSearch','Введите название или ID предмета')} autoComplete="off"
                     role="combobox" aria-autocomplete="list" aria-expanded={filter.suggestionsOpen && matchingOptions[index].length > 0}
                     aria-controls={`pl-gear-suggestions-${index}`}
                     onFocus={() => updateFilter(index, {suggestionsOpen: true})}
@@ -75,24 +75,24 @@ function PlayersRanking({players, playersLoading, classColor}){
                           onClick={() => updateFilter(index, {selectedItem: item, query: item.name, suggestionsOpen: false})}>
                           <span>{item.name}</span><small>#{item.id}</small>
                         </button>
-                      )) : <div className="pl-gear-no-options">В этом рейтинге предмет не найден</div>}
+                      )) : <div className="pl-gear-no-options">{window.tr('messages.itemNotFound','В этом рейтинге предмет не найден')}</div>}
                     </div>
                   )}
                 </div>
               </label>
               {index === filters.length - 1 && filters.length < ALL_SLOTS.length && (
-                <button type="button" className="pl-gear-add-slot" aria-label="Добавить слот" title="Добавить строку" onClick={addFilter}>+</button>
+                <button type="button" className="pl-gear-add-slot" aria-label={window.tr('sections.addSlot','Добавить слот')} title={window.tr('sections.addRow','Добавить строку')} onClick={addFilter}>+</button>
               )}
-              {index > 0 && <button type="button" className="pl-gear-remove-slot" aria-label={`Удалить слот ${index + 1}`} title="Удалить строку" onClick={() => removeFilter(index)}>×</button>}
-              <button type="button" className="pl-gear-clear" onClick={() => resetFilter(index)} disabled={!filter.query && !filter.selectedItem}>Сбросить</button>
+              {index > 0 && <button type="button" className="pl-gear-remove-slot" aria-label={window.tr('sections.removeSlot',`Удалить слот ${index + 1}`,{number:index+1})} title={window.tr('sections.removeRow','Удалить строку')} onClick={() => removeFilter(index)}>×</button>}
+              <button type="button" className="pl-gear-clear" onClick={() => resetFilter(index)} disabled={!filter.query && !filter.selectedItem}>{window.tr('sections.reset','Сбросить')}</button>
             </div>
           ))}
         </div>
       </div>
       {playersLoading ? (
-        <div className="fs-loading">Загрузка списка игроков…</div>
+        <div className="fs-loading">{window.tr('site.loadingPlayers','Загрузка списка игроков…')}</div>
       ) : filters.some(filter => filter.selectedItem) && filteredPlayers.length === 0 ? (
-        <div className="pl-gear-empty">В загруженном списке игроков такой вещи нет.</div>
+        <div className="pl-gear-empty">{window.tr('messages.itemAbsentInPlayers','В загруженном списке игроков такой вещи нет.')}</div>
       ) : (
         <PlayersList players={filteredPlayers} classColor={classColor}/>
       )}
@@ -195,16 +195,16 @@ function TalentTreeIframeTest({classId, specId, mode, segment, selectedHeroTree}
   const selectedBuild = builds[selectedBuildIndex] || builds[0] || null;
   const basePath = talentAssetBasePath();
   const iframeSrc = selectedBuild
-    ? `${basePath}/wow-talent-tree/index.html?all=${encodeURIComponent(selectedBuild.code)}`
+    ? `${basePath}/wow-talent-tree/index.html?all=${encodeURIComponent(selectedBuild.code)}&lang=${window.FS_I18N.locale}`
     : undefined;
-  const modeLabel = mode === 'raid' ? 'Рейд' : 'Мифик+';
+  const modeLabel = mode === 'raid' ? window.tr('mode.raid','Рейд') : window.tr('mode.mythicPlusLabel','Мифик+');
   const isAllEncounters = !!buildData && String(buildData.encounter_id) === '0';
   const groupTitle = isAllEncounters
-    ? (mode === 'raid' ? 'Все боссы' : 'Все подземелья')
-    : (buildData && buildData.encounter_name) || '';
+    ? (mode === 'raid' ? window.tr('mode.allBosses','Все боссы') : window.tr('mode.allDungeons','Все подземелья'))
+    : (buildData && window.tr(`encounters.${buildData.encounter_id}`,buildData.encounter_name)) || '';
   const presetsTitle = isAllEncounters
-    ? `Билды по ${mode === 'raid' ? 'боссам' : 'подземельям'}`
-    : (builds.length > 1 ? 'Популярные билды' : 'Популярный билд');
+    ? window.tr('sections.buildsByEncounter',`Билды по ${mode === 'raid' ? 'боссам' : 'подземельям'}`,{encounterType:mode === 'raid' ? window.tr('mode.bosses','боссам') : window.tr('mode.dungeons','подземельям')})
+    : (builds.length > 1 ? window.tr('stats.popularBuilds','Популярные билды') : window.tr('stats.popularBuild','Популярный билд'));
 
   return (
     <div className="talent-tree-demo">
@@ -213,22 +213,22 @@ function TalentTreeIframeTest({classId, specId, mode, segment, selectedHeroTree}
           ref={iframeRef}
           className="talent-tree-iframe-test"
           src={iframeSrc}
-          title="Дерево талантов популярного билда"
+          title={window.tr('sections.talentTree','Дерево талантов популярного билда')}
           loading="lazy"
         />
       ) : (
-        <div className="talent-stage-loading">{buildsLoading ? 'Загрузка дерева талантов…' : 'Для выбранной комбинации билд не найден.'}</div>
+        <div className="talent-stage-loading">{buildsLoading ? window.tr('site.loadingTalentTree','Загрузка дерева талантов…') : window.tr('messages.buildNotFound','Для выбранной комбинации билд не найден.')}</div>
       )}
-      <section className="talent-presets-panel" aria-label="Популярные билды">
+      <section className="talent-presets-panel" aria-label={window.tr('stats.popularBuilds','Популярные билды')}>
         <div className="talent-presets-heading-row">
           <h2 className="talent-presets-title">{presetsTitle} · {modeLabel}</h2>
           {groupTitle && <span className="talent-presets-encounter">{groupTitle}</span>}
         </div>
         {buildsLoading ? (
-          <div className="talent-presets-empty">Загрузка популярных билдов…</div>
+          <div className="talent-presets-empty">{window.tr('site.loadingBuilds','Загрузка популярных билдов…')}</div>
         ) : builds.length ? (
           <>
-            <div className={`talent-presets-row ${builds.length === 1 ? 'is-single' : ''}`} role="group" aria-label={`Популярные билды: ${modeLabel}`}>
+            <div className={`talent-presets-row ${builds.length === 1 ? 'is-single' : ''}`} role="group" aria-label={`${window.tr('stats.popularBuilds','Популярные билды')}: ${modeLabel}`}>
               {builds.map((build, index) => {
                 const encounterIds = isAllEncounters && Array.isArray(build.encounter_ids)
                   ? build.encounter_ids
@@ -240,9 +240,10 @@ function TalentTreeIframeTest({classId, specId, mode, segment, selectedHeroTree}
                 const visibleIcons = iconFiles.slice(0, mode === 'mplus' ? 2 : 3);
                 const extraIconCount = Math.max(0, iconFiles.length - visibleIcons.length);
                 const iconBasePath = `${talentAssetBasePath()}/img/encounters`;
+                const encounterNames = encounterIds.map((id) => window.tr(`encounters.${id}`, (build.encounter_names || []).find((name, nameIndex) => Number(encounterIds[nameIndex]) === Number(id)) || build.label || '')).filter(Boolean);
                 const label = isAllEncounters
-                  ? build.label
-                  : (builds.length === 1 ? 'Популярный билд' : `Вариант ${index + 1}`);
+                  ? (build.is_common ? window.tr('sections.commonTalentTree','Общее дерево талантов') : `${encounterNames.join(' · ')}${build.rank > 1 ? ` · ${window.tr('sections.alternativeBuild','альтернативный билд')}` : ''}`)
+                  : (builds.length === 1 ? window.tr('stats.popularBuild','Популярный билд') : window.tr('sections.variant',`Вариант ${index + 1}`,{number:index+1}));
                 return (
                   <button
                     type="button"
@@ -250,7 +251,7 @@ function TalentTreeIframeTest({classId, specId, mode, segment, selectedHeroTree}
                     aria-pressed={index === selectedBuildIndex}
                     key={`${build.spec_signature || build.rank}-${build.encounter_ids ? build.encounter_ids.join('-') : ''}`}
                     onClick={() => setSelectedBuildIndex(index)}
-                    title={isAllEncounters && Array.isArray(build.encounter_names) ? build.encounter_names.join(', ') : undefined}
+                    title={isAllEncounters ? encounterNames.join(', ') : undefined}
                   >
                     <span className="talent-preset-content">
                       {visibleIcons.length > 0 && (
@@ -270,7 +271,7 @@ function TalentTreeIframeTest({classId, specId, mode, segment, selectedHeroTree}
                       <span className="talent-preset-label">{label}</span>
                     </span>
                     {isAllEncounters && build.is_common && Array.isArray(build.encounter_names) && build.encounter_names.length > 0 && (
-                      <span className="talent-preset-contexts">{build.encounter_names.join(' · ')}</span>
+                      <span className="talent-preset-contexts">{encounterNames.join(' · ')}</span>
                     )}
                   </button>
                 );
@@ -278,12 +279,12 @@ function TalentTreeIframeTest({classId, specId, mode, segment, selectedHeroTree}
             </div>
             {Number(buildData.decoded_hero_tree_metadata_mismatches) > 0 && (
               <div className="talent-presets-warning">
-                В {Number(buildData.decoded_hero_tree_metadata_mismatches).toLocaleString('ru-RU')} записях ветка в папке сбора расходится с внутренним ID дерева талантов.
+                {window.tr('messages.heroTreeMismatch','В {{count}} записях героическая ветка в папке расходится с внутренним ID дерева талантов.',{count:Number(buildData.decoded_hero_tree_metadata_mismatches).toLocaleString(window.FS_I18N.locale === 'es' ? 'es-ES' : window.FS_I18N.locale === 'en' ? 'en-US' : 'ru-RU')})}
               </div>
             )}
           </>
         ) : (
-          <div className="talent-presets-empty">Для этой комбинации популярных билдов пока нет.</div>
+          <div className="talent-presets-empty">{window.tr('messages.noPopularBuilds','Для этой комбинации популярных билдов пока нет.')}</div>
         )}
       </section>
     </div>
@@ -313,14 +314,14 @@ function StatsBlock({stats, statsOffline, players, playersLoading, classColor, c
   }, [stats, players]);
 
   const healMetricBar = showHealMetric ? (
-    <div className="heal-metric-bar" role="group" aria-label="Режим статистики лекаря">
+    <div className="heal-metric-bar" role="group" aria-label={window.tr('sections.healerMetric','Режим статистики лекаря')}>
       <button
         type="button"
         className={`heal-metric-btn ${healMetric === 'hps' ? 'on' : ''}`}
         onClick={() => onHealMetricChange && onHealMetricChange('hps')}
         aria-pressed={healMetric === 'hps'}
       >
-        Хил
+        {window.tr('sections.healing','Хил')}
       </button>
       <button
         type="button"
@@ -328,7 +329,7 @@ function StatsBlock({stats, statsOffline, players, playersLoading, classColor, c
         onClick={() => onHealMetricChange && onHealMetricChange('dps')}
         aria-pressed={healMetric === 'dps'}
       >
-        Дпс
+        DPS
       </button>
     </div>
   ) : null;
@@ -339,7 +340,7 @@ function StatsBlock({stats, statsOffline, players, playersLoading, classColor, c
         {healMetricBar}
         {HeroTrees && <HeroTrees classId={curClassId} specId={curSpecId} classColor={classColor} heroTrees={stats && stats.heroTrees} heroTreeCounts={stats && stats.heroTreeCounts} selectedHeroTree={selectedHeroTree} onSelect={onHeroTreeChange} />}
         <div className="stats-empty">
-          {statsOffline ? 'Сервер статистики временно недоступен.' : 'Нет данных по выбранной комбинации.'}
+          {statsOffline ? window.tr('messages.statsOffline','Сервер статистики временно недоступен.') : window.tr('messages.noData','Нет данных по выбранной комбинации.')}
         </div>
       </div>
     );
@@ -352,11 +353,11 @@ function StatsBlock({stats, statsOffline, players, playersLoading, classColor, c
       {healMetricBar}
       {HeroTrees && <HeroTrees classId={curClassId} specId={curSpecId} classColor={classColor} heroTrees={stats.heroTrees} heroTreeCounts={stats.heroTreeCounts} selectedHeroTree={selectedHeroTree} onSelect={onHeroTreeChange} />}
 
-      <nav className="stats-jump-nav" aria-label="Разделы статистики">
-        <button type="button" aria-controls="talent-preview" onClick={() => document.getElementById('talent-preview')?.scrollIntoView({behavior:'smooth', block:'start'})}>Таланты и статы</button>
-        <button type="button" aria-controls="gear-section" onClick={() => document.getElementById('gear-section')?.scrollIntoView({behavior:'smooth', block:'start'})}>Экипировка</button>
-        <button type="button" aria-controls="enchants-section" onClick={() => document.getElementById('enchants-section')?.scrollIntoView({behavior:'smooth', block:'start'})}>Чарки</button>
-        <button type="button" aria-controls="players-section" onClick={() => document.getElementById('players-section')?.scrollIntoView({behavior:'smooth', block:'start'})}>Игроки</button>
+      <nav className="stats-jump-nav" aria-label={window.tr('sections.rankingsSections','Разделы статистики')}>
+        <button type="button" aria-controls="talent-preview" onClick={() => document.getElementById('talent-preview')?.scrollIntoView({behavior:'smooth', block:'start'})}>{window.tr('sections.talentsStats','Таланты и статы')}</button>
+        <button type="button" aria-controls="gear-section" onClick={() => document.getElementById('gear-section')?.scrollIntoView({behavior:'smooth', block:'start'})}>{window.tr('sections.gear','Экипировка')}</button>
+        <button type="button" aria-controls="enchants-section" onClick={() => document.getElementById('enchants-section')?.scrollIntoView({behavior:'smooth', block:'start'})}>{window.tr('sections.enchants','Чарки')}</button>
+        <button type="button" aria-controls="players-section" onClick={() => document.getElementById('players-section')?.scrollIntoView({behavior:'smooth', block:'start'})}>{window.tr('sections.players','Игроки')}</button>
       </nav>
 
       <div id="talent-preview" className="stats-anchor">

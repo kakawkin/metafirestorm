@@ -14,7 +14,7 @@ function ItemIcon({item, size=36}){
   const itemUrl = item.fullItemUrl || `https://www.wowhead.com/ru/item=${item.itemId}`;
   
   // Параметры для Wowhead тултипа - извлекаем из fullItemUrl
-  const wowheadData = itemUrl.replace('https://www.wowhead.com/ru/', '');
+  const wowheadData = `${itemUrl.replace('https://www.wowhead.com/ru/', '')}&domain=${window.FS_I18N ? window.FS_I18N.domain() : 'ru'}`;
   
   return (
     <a href={itemUrl}
@@ -35,14 +35,14 @@ function ItemName({item, small}){
   const itemUrl = item.fullItemUrl || `https://www.wowhead.com/ru/item=${item.itemId}`;
   
   // Параметры для Wowhead тултипа - извлекаем из fullItemUrl
-  const wowheadData = itemUrl.replace('https://www.wowhead.com/ru/', '');
+  const wowheadData = `${itemUrl.replace('https://www.wowhead.com/ru/', '')}&domain=${window.FS_I18N ? window.FS_I18N.domain() : 'ru'}`;
   
   return (
     <a href={itemUrl}
        className={`item-name ${small?'sm':''}`}
        style={{'--item-rarity-color': RARITY_COLORS[item.quality] || '#fff'}}
        data-wowhead={wowheadData}
-       data-wh-rename-link="false">
+       >
       {item.itemName}
     </a>
   );

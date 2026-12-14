@@ -15,22 +15,22 @@ function ModePicker({mode, setMode, segment, setSegment}){
       <button className={`mode-btn ${mode==='raid'?'on':''}`} onClick={()=>setMode('raid')}>
         <span className="mode-ico">⚔</span>
         <span className="mode-text">
-          <span className="mode-title">Рейд</span>
-          <span className="mode-sub">Рейды Midnight · Сезон 1</span>
+          <span className="mode-title">{window.tr('mode.raid','Рейд')}</span>
+          <span className="mode-sub">{window.tr('mode.raidSeason','Рейды Midnight · Сезон 1')}</span>
         </span>
       </button>
       <button className={`mode-btn ${mode==='mplus'?'on':''}`} onClick={()=>setMode('mplus')}>
         <span className="mode-ico">✦</span>
         <span className="mode-text">
           <span className="mode-title">M+</span>
-          <span className="mode-sub">Подземелья на время</span>
+          <span className="mode-sub">{window.tr('mode.dungeonsTimed','Подземелья на время')}</span>
         </span>
       </button>
       <button
         className={`seg-btn-all ${segment===allItem.id?'on':''}`}
         onClick={()=>setSegment(allItem.id)}
       >
-        Общее
+        {window.tr('mode.all','Общее')}
       </button>
       <select
         className="seg-select"
@@ -38,11 +38,11 @@ function ModePicker({mode, setMode, segment, setSegment}){
         onChange={handleSelectChange}
       >
         <option value="" disabled>
-          {mode==='raid' ? 'Выберите босса…' : 'Выберите подземелье…'}
+          {mode==='raid' ? window.tr('mode.chooseBoss','Выберите босса…') : window.tr('mode.chooseDungeon','Выберите подземелье…')}
         </option>
         {specificItems.map(it => (
           <option key={it.id} value={it.id}>
-            {mode==='raid' ? `${String(it.order).padStart(2,'0')}. ${it.name}` : it.name}
+            {mode==='raid' ? `${String(it.order).padStart(2,'0')}. ${window.tr(`encounters.${it.id}`,it.name)}` : window.tr(`encounters.${it.id}`,it.name)}
           </option>
         ))}
       </select>
@@ -82,12 +82,12 @@ function ClassSpecPicker({classId, specId, setClass, setSpec}){
             onKeyDown={e => { if (e.key === 'Escape') { setOpenClass(null); e.currentTarget.querySelector('.cs-cls')?.focus(); } }}>
             <button type="button" className={`cs-cls ${classId===c.id?'on':''}`}
               style={classId===c.id ? {boxShadow:`0 0 0 2px ${c.color}`} : {}}
-              onClick={()=>handleClassClick(c)} title={c.name}
+              onClick={()=>handleClassClick(c)} title={window.tr(`classes.${c.id}`,c.name)}
               aria-haspopup="true" aria-expanded={openClass === c.id}
               aria-controls={`spec-list-${c.id}`}>
-              <img src={c.icon} alt={c.name}/>
+              <img src={c.icon} alt={window.tr(`classes.${c.id}`,c.name)}/>
             </button>
-            <div id={`spec-list-${c.id}`} className="cs-dropdown" aria-label={`Специализации: ${c.name}`}>
+            <div id={`spec-list-${c.id}`} className="cs-dropdown" aria-label={`${window.tr('sections.specializations','Специализации')}: ${window.tr(`classes.${c.id}`,c.name)}`}>
               <div className="cs-dropdown-inner">
               {c.specs.map(s=>(
                 <button key={s.id} className={`cs-spec ${specId===s.id && classId===c.id?'on':''}`}
@@ -95,7 +95,7 @@ function ClassSpecPicker({classId, specId, setClass, setSpec}){
                   onMouseDown={event => event.preventDefault()}
                   onClick={event => handleSpecClick(c, s, event)}>
                   <img className="spec-icon" src={s.icon} alt="" aria-hidden="true"/>
-                  {s.name}
+                  {window.tr(`specs.${c.id}.${s.id}`,s.name)}
                 </button>
               ))}
               </div>

@@ -1,0 +1,263 @@
+# Русский текст интерфейса — инвентаризация
+
+Переводы подготовлены в `frontend/locales/en.json`, `frontend/locales/es.json`, `frontend/locales/about.en.md` и `frontend/locales/about.es.md`.
+
+Собрано из текущих исходников `frontend/` для подготовки переводов. Названия предметов, которые Wowhead подставляет через `renameLinks`, а также mock/test-данные не включены. Включены подписи, доступность (aria-label), подсказки, статусы, названия классов/спеков/героических веток/рейдов/подземелий и текст страницы «О сайте».
+
+> Это перечень исходных строк, а не готовый переводческий словарь. Динамические имена игроков, серверов и данные статистики формируются из данных сайта и отдельно не перечисляются.
+
+
+- `frontend/Firestorm Stats.html:6` — Firestorm — Статистика и рейтинги
+- `frontend/about.md:1` — # О капах
+- `frontend/about.md:3` — Капы меткости и мастерства убрали в Warlords of Draenor, в патче 6.0.2, как пишет [Blizzard в заметках к обновлению](https://worldofwarcraft.blizzard.com/ru-ru/news/16279304) - больше никаких капов в игре не существует. Сейчас рейтинги вторичных характеристик работают по механике Diminishing Returns, или DR. По-русски это убывающая отдача: чем больше рейтинга одной характеристики набрано с экипировки, тем меньше дают следующие очки.
+- `frontend/about.md:5` — В расчёте DR учитываются проценты, полученные от рейтинга экипировки. Базовые значения, таланты и баффы в эти пороги не входят. Штраф применяется только к рейтингу, попавшему в новый диапазон. Уже набранные проценты не уменьшаются.
+- `frontend/about.md:7` — \| Процент характеристики от рейтинга \| Штраф к рейтингу в этом диапазоне \|
+- `frontend/about.md:9` — \| От 0 до 30% \| Нет \|
+- `frontend/about.md:10` — \| От 30 до 39% \| 10% \|
+- `frontend/about.md:11` — \| От 39 до 47% \| 20% \|
+- `frontend/about.md:12` — \| От 47 до 54% \| 30% \|
+- `frontend/about.md:13` — \| От 54 до 66% \| 40% \|
+- `frontend/about.md:14` — \| От 66 до 126% \| 50% \|
+- `frontend/about.md:16` — Например, экипировка даёт тебе 35% критического удара. Первые 30% идут без штрафа. Из следующих 5% засчитываются 4,5%, поэтому от рейтинга получится 34,5% крита. Выше 126% от рейтинга экипировки характеристика больше не растёт.
+- `frontend/about.md:18` — Я не считаю первые штрафы DR поводом срочно менять экипировку. Если характеристика хорошо работает с твоим билдом, небольшой штраф сам по себе не делает её бесполезной.
+- `frontend/about.md:21` — # Основные и вторичные характеристики
+- `frontend/about.md:23` — Сила, ловкость и интеллект усиливают урон или исцеление способностей специализации. Какая из них нужна персонажу, зависит от спека. Вторичные характеристики влияют на отдельные стороны игры: критический удар даёт шанс нанести усиленный урон или исцелить сильнее, скорость ускоряет действия, искусность усиливает особенности спека, а универсальность повышает наносимый урон и снижает получаемый.
+- `frontend/about.md:25` — Основной стат обычно важен, но это не значит, что любая вещь с более высоким уровнем предмета автоматически лучше. Если новая вещь выше всего на 1-3 уровня, а её вторичные характеристики хуже подходят твоему спеку, сравни варианты симуляцией. Разница может оказаться всего 0,1-0,3%, а может выясниться, что новая вещь всё же лучше.
+- `frontend/about.md:27` — Я сравнил трёх магов специализации «Тайная магия» из топа одного босса. Их урон в секунду (DPS) близкий, а вторичные характеристики распределены по-разному.
+- `frontend/about.md:29` — \| Маг \| Крит \| Скорость \| Искусность \| Универсальность \|
+- `frontend/about.md:35` — Общий рейтинг вторичных у них почти одинаковый, хотя распределение заметно различается. При этом DPS близкий. Низкий результат легко списать на нехватку крита, скорости или искусности. Но в этих примерах игроки показывают похожий урон с разными наборами характеристик.
+- `frontend/about.md:37` — # Лучшие предметы по слотам (BiS)
+- `frontend/about.md:39` — BiS, или best in slot, означает лучшие предметы для каждого слота в конкретном билде. Такой набор из гайда предполагает, что нужные вещи доступны. На деле экипировку приходится собирать из того, что выпало.
+- `frontend/about.md:41` — В The War Within (TWW) у охотника «Тёмный следопыт» шея и кольцо из рейда входили в BiS. Без кольца шея теряла смысл: только вместе они давали нужную комбинацию вторичных характеристик.
+- `frontend/about.md:43` — По моим наблюдениям, даже у игроков из топа наборы отличаются. Одни собирают шею и два кольца из BiS-списка, другие играют с тем, что выпало. При этом они продолжают проходить высокие ключи и рейды на мифической сложности. Поэтому сравнивай весь комплект, а не охоться за каждым предметом из списка отдельно. Иначе можно потратить на поиски весь сезон, хотя другие улучшения уже лежат в сумках.
+- `frontend/about.md:45` — # SimulationCraft и Raidbots
+- `frontend/about.md:47` — Simulationcraft - это ПО которое симулирует указанный тип боя, следуя своим инструкциям, и выводит результат в виде дпс.
+- `frontend/about.md:48` — Raidbots - это сайт который позволяет облачно просимулировать вам входной набор данных через ПО simulationcraft и выдать результат
+- `frontend/about.md:50` — Не стоит путать что Raidbots это и есть симкрафт
+- `frontend/about.md:52` — Simulationcraft под версию 11.2.5 вы можете скачать по этой ссылке - http://downloads.simulationcraft.org/nightly/simc-1205.01.ac79c0f-win64.7z
+- `frontend/about.md:54` — Для работы тебе понадобится аддон SimulationCraft в самой игре. Он выгружает строку с твоей экипировкой, которую ты вставляешь в программу или на Raidbots.
+- `frontend/about.md:56` — Чтобы подготовить данные персонажа, установи аддон SimulationCraft в игре и введи команду `/simc`. Аддон сформирует строку с экипировкой и талантами. Её можно вставить в программу SimC или на Raidbots.
+- `frontend/about.md:58` — # Аддон Pawn
+- `frontend/about.md:60` — Я не советую выбирать экипировку только по Pawn. Аддон сравнивает предметы по заданным весам характеристик. Если веса устарели или рассчитаны для другого билда, рекомендация может не подойти твоему персонажу. Для сравнения конкретных вещей лучше прогнать симуляцию.
+- `frontend/api.jsx:15` — Рыцарь смерти
+- `frontend/api.jsx:16` — Кровь
+- `frontend/api.jsx:16; frontend/api.jsx:26` — Лёд
+- `frontend/api.jsx:16` — Нечестивость
+- `frontend/api.jsx:17` — Охотник на демонов
+- `frontend/api.jsx:18` — Истребление
+- `frontend/api.jsx:18` — Месть
+- `frontend/api.jsx:18` — Пожиратель
+- `frontend/api.jsx:19` — Друид
+- `frontend/api.jsx:20` — Баланс
+- `frontend/api.jsx:20; frontend/api.jsx:36` — Исцеление
+- `frontend/api.jsx:20` — Сила зверя
+- `frontend/api.jsx:20` — Страж
+- `frontend/api.jsx:21` — Пробудитель
+- `frontend/api.jsx:22` — Насыщатель
+- `frontend/api.jsx:22` — Опустошитель
+- `frontend/api.jsx:22` — Хранитель
+- `frontend/api.jsx:23` — Охотник
+- `frontend/api.jsx:24` — Выживание
+- `frontend/api.jsx:24` — Повелитель зверей
+- `frontend/api.jsx:24` — Стрельба
+- `frontend/api.jsx:25` — Маг
+- `frontend/api.jsx:26` — Огонь
+- `frontend/api.jsx:26` — Тайная магия
+- `frontend/api.jsx:27` — Монах
+- `frontend/api.jsx:28` — Танцующий с ветром
+- `frontend/api.jsx:28` — Ткач туманов
+- `frontend/api.jsx:28` — Хмелевар
+- `frontend/api.jsx:29` — Паладин
+- `frontend/api.jsx:30` — Воздаяние
+- `frontend/api.jsx:30; frontend/api.jsx:40` — Защита
+- `frontend/api.jsx:30; frontend/api.jsx:32` — Свет
+- `frontend/api.jsx:31` — Жрец
+- `frontend/api.jsx:32` — Послушание
+- `frontend/api.jsx:32` — Тьма
+- `frontend/api.jsx:33` — Разбойник
+- `frontend/api.jsx:34` — Бой
+- `frontend/api.jsx:34` — Ликвидация
+- `frontend/api.jsx:34` — Скрытность
+- `frontend/api.jsx:35` — Шаман
+- `frontend/api.jsx:36` — Совершенствование
+- `frontend/api.jsx:36` — Стихии
+- `frontend/api.jsx:37` — Чернокнижник
+- `frontend/api.jsx:38` — Демонология
+- `frontend/api.jsx:38` — Колдовство
+- `frontend/api.jsx:38` — Разрушение
+- `frontend/api.jsx:39` — Воин
+- `frontend/api.jsx:40` — Неистовство
+- `frontend/api.jsx:40; frontend/api.jsx:71; frontend/stats-components.jsx:569` — Оружие
+- `frontend/api.jsx:44; frontend/api.jsx:57; frontend/app.jsx:110` — Общее
+- `frontend/api.jsx:45` — Император Аверзиан
+- `frontend/api.jsx:46` — Ненасытникус
+- `frontend/api.jsx:47` — Павший король Салхадаар
+- `frontend/api.jsx:48` — Ваэлгор и Эззорак
+- `frontend/api.jsx:49` — Ослепленный авангард
+- `frontend/api.jsx:50` — Корона космоса
+- `frontend/api.jsx:51` — Химерий, Неприснившийся Бог
+- `frontend/api.jsx:52` — Бело'рен, Дитя Ал'ара
+- `frontend/api.jsx:53` — Торжество Полуночи
+- `frontend/api.jsx:54` — Гнилотоп
+- `frontend/api.jsx:58` — Терраса Магистров
+- `frontend/api.jsx:59` — Пещеры Маисара
+- `frontend/api.jsx:60` — Узел Нексуса Зенас
+- `frontend/api.jsx:61` — Шпили Ветрокрылых
+- `frontend/api.jsx:62` — Академия Алгет'ар
+- `frontend/api.jsx:63` — Престол Триумвирата
+- `frontend/api.jsx:64` — Небесный Путь
+- `frontend/api.jsx:65` — Яма Сарона
+- `frontend/api.jsx:68` — Голова
+- `frontend/api.jsx:68; frontend/stats-components.jsx:546` — Грудь
+- `frontend/api.jsx:68` — Плечи
+- `frontend/api.jsx:68; frontend/stats-components.jsx:545` — Спина
+- `frontend/api.jsx:68; frontend/stats-components.jsx:501` — Шея
+- `frontend/api.jsx:69; frontend/stats-components.jsx:547` — Запястья
+- `frontend/api.jsx:69` — Кисти
+- `frontend/api.jsx:69; frontend/stats-components.jsx:548` — Ноги
+- `frontend/api.jsx:69` — Пояс
+- `frontend/api.jsx:69; frontend/stats-components.jsx:549` — Ступни
+- `frontend/api.jsx:70` — Аксессуар 1
+- `frontend/api.jsx:70` — Аксессуар 2
+- `frontend/api.jsx:70` — Кольцо 1
+- `frontend/api.jsx:70` — Кольцо 2
+- `frontend/api.jsx:71` — Второе оружие/щит
+- `frontend/api.jsx:171` — зачарование
+- `frontend/api.jsx:172` — временное
+- `frontend/app.jsx:176` — Не удалось загрузить about.md
+- `frontend/app.jsx:183` — <h1>О сайте</h1><p>Не удалось загрузить описание сайта.</p>
+- `frontend/app.jsx:183` — Не удалось загрузить описание сайта.
+- `frontend/app.jsx:183; frontend/app.jsx:287` — О сайте
+- `frontend/app.jsx:286` — Рейтинги
+- `frontend/app.jsx:290` — 💰 Поддержать автора
+- `frontend/app.jsx:309` — Загрузка статистики…
+- `frontend/app.jsx:333` — Загрузка…
+- `frontend/donate.jsx:29` — 💰 Поддержать проект
+- `frontend/feedback.jsx:16` — Пожалуйста, напишите сообщение
+- `frontend/feedback.jsx:28; frontend/feedback.jsx:76` — Аноним
+- `frontend/feedback.jsx:47` — Ошибка отправки:
+- `frontend/feedback.jsx:60` — 💬 Обратная связь
+- `frontend/feedback.jsx:70` — Ваше имя (необязательно)
+- `frontend/feedback.jsx:83` — Сообщение *
+- `frontend/feedback.jsx:88` — Ваши предложения, баг-репорты, пожелания...
+- `frontend/feedback.jsx:121` — Отправить
+- `frontend/feedback.jsx:121` — Отправка...
+- `frontend/pickers.jsx:18; frontend/stats.jsx:200` — Рейд
+- `frontend/pickers.jsx:19` — Рейды Midnight · Сезон 1
+- `frontend/pickers.jsx:26` — Подземелья на время
+- `frontend/pickers.jsx:41` — Выберите босса…
+- `frontend/pickers.jsx:41` — Выберите подземелье…
+- `frontend/pickers.jsx:90` — Специализации: ${c.name}
+- `frontend/players.jsx:70` — Открыть лог на WarcraftLogs ↗
+- `frontend/players.jsx:105` — Крит: ${fmt(st.crit)}
+- `frontend/players.jsx:106` — Скорость: ${fmt(st.haste)}
+- `frontend/players.jsx:107` — Искусность: ${fmt(st.mastery)}
+- `frontend/players.jsx:108` — Универсальность: ${fmt(st.versatility)}
+- `frontend/players.jsx:187` — Имя
+- `frontend/players.jsx:188` — Сервер
+- `frontend/players.jsx:189` — Результат
+- `frontend/stats-components.jsx:14` — Сила
+- `frontend/stats-components.jsx:15` — Ловкость
+- `frontend/stats-components.jsx:16` — Интеллект
+- `frontend/stats-components.jsx:45` — Крит
+- `frontend/stats-components.jsx:46` — Скорость
+- `frontend/stats-components.jsx:47` — Искусность
+- `frontend/stats-components.jsx:48` — Универсальность
+- `frontend/stats-components.jsx:61; frontend/stats-components.jsx:62` — Популярные вторичные характеристики
+- `frontend/stats-components.jsx:65` — Сочетание характеристик
+- `frontend/stats-components.jsx:85; frontend/stats-components.jsx:89` — Вестник Смерти
+- `frontend/stats-components.jsx:86; frontend/stats-components.jsx:94` — Сан'лейн
+- `frontend/stats-components.jsx:90; frontend/stats-components.jsx:93` — Всадник апокалипсиса
+- `frontend/stats-components.jsx:99; frontend/stats-components.jsx:103` — Альдрахийский разоритель
+- `frontend/stats-components.jsx:100` — Истерзанный Скверной
+- `frontend/stats-components.jsx:104; frontend/stats-components.jsx:107` — Аннигилятор
+- `frontend/stats-components.jsx:108` — Истерзанный Бездной
+- `frontend/stats-components.jsx:113; frontend/stats-components.jsx:122` — Избранник Элуны
+- `frontend/stats-components.jsx:114; frontend/stats-components.jsx:125` — Хранитель рощи
+- `frontend/stats-components.jsx:117; frontend/stats-components.jsx:121` — Друид-хищник
+- `frontend/stats-components.jsx:118; frontend/stats-components.jsx:126` — Следопыт
+- `frontend/stats-components.jsx:131; frontend/stats-components.jsx:136` — Ваятель огня
+- `frontend/stats-components.jsx:132; frontend/stats-components.jsx:140` — Дракомандир
+- `frontend/stats-components.jsx:135; frontend/stats-components.jsx:139` — Хроностраж
+- `frontend/stats-components.jsx:145; frontend/stats-components.jsx:149` — Темный следопыт
+- `frontend/stats-components.jsx:146; frontend/stats-components.jsx:153` — Вожак стаи
+- `frontend/stats-components.jsx:150; frontend/stats-components.jsx:154` — Часовой
+- `frontend/stats-components.jsx:159; frontend/stats-components.jsx:168` — Чаромет
+- `frontend/stats-components.jsx:160; frontend/stats-components.jsx:164` — Ярость солнца
+- `frontend/stats-components.jsx:163; frontend/stats-components.jsx:167` — Ледяной огонь
+- `frontend/stats-components.jsx:173; frontend/stats-components.jsx:178` — Мастер гармонии
+- `frontend/stats-components.jsx:174; frontend/stats-components.jsx:182` — Шадо-Пан
+- `frontend/stats-components.jsx:177; frontend/stats-components.jsx:181` — Проводник Небожителей
+- `frontend/stats-components.jsx:187; frontend/stats-components.jsx:195` — Вестник солнца
+- `frontend/stats-components.jsx:188; frontend/stats-components.jsx:191` — Кузнец Света
+- `frontend/stats-components.jsx:192; frontend/stats-components.jsx:196` — Храмовник
+- `frontend/stats-components.jsx:201; frontend/stats-components.jsx:205` — Оракул
+- `frontend/stats-components.jsx:202; frontend/stats-components.jsx:210` — Ткач Бездны
+- `frontend/stats-components.jsx:206; frontend/stats-components.jsx:209` — Архонт
+- `frontend/stats-components.jsx:215; frontend/stats-components.jsx:223` — Ловчий смерти
+- `frontend/stats-components.jsx:216; frontend/stats-components.jsx:219` — Служитель судьбы
+- `frontend/stats-components.jsx:220; frontend/stats-components.jsx:224` — Ловкач
+- `frontend/stats-components.jsx:229; frontend/stats-components.jsx:237` — Предсказатель
+- `frontend/stats-components.jsx:230; frontend/stats-components.jsx:233` — Вестник шторма
+- `frontend/stats-components.jsx:234; frontend/stats-components.jsx:238` — Тотемист
+- `frontend/stats-components.jsx:243; frontend/stats-components.jsx:252` — Призыватель огня
+- `frontend/stats-components.jsx:244; frontend/stats-components.jsx:248` — Пожинатель душ
+- `frontend/stats-components.jsx:247; frontend/stats-components.jsx:251` — Демонопоклонник
+- `frontend/stats-components.jsx:257; frontend/stats-components.jsx:265` — Колосс
+- `frontend/stats-components.jsx:258; frontend/stats-components.jsx:262` — Истребитель
+- `frontend/stats-components.jsx:261; frontend/stats-components.jsx:266` — Горный тан
+- `frontend/stats-components.jsx:318` — Фильтр по героической ветке
+- `frontend/stats-components.jsx:397` — Популярная экипировка по слотам
+- `frontend/stats-components.jsx:417` — Топ итемы
+- `frontend/stats-components.jsx:421` — Топ 5 оружий
+- `frontend/stats-components.jsx:437` — Топ 5 второго оружия/щита
+- `frontend/stats-components.jsx:453` — Топ 5 тринкетов
+- `frontend/stats-components.jsx:475` — Тир-сет по слотам
+- `frontend/stats-components.jsx:494` — Топ бижутерии (Шея + Кольца)
+- `frontend/stats-components.jsx:506; frontend/stats-components.jsx:511` — Палец
+- `frontend/stats-components.jsx:569` — Оружие (альт.)
+- `frontend/stats-components.jsx:650` — Лучшие чарки
+- `frontend/stats-components.jsx:655; frontend/stats.jsx:48` — Слот
+- `frontend/stats-components.jsx:656` — Чары
+- `frontend/stats-components.jsx:657` — Популярность
+- `frontend/stats-components.jsx:735` — Топ 3 Embellishments
+- `frontend/stats-components.jsx:816` — Популярные аксессуары
+- `frontend/stats.jsx:12` — Предмет #${item.itemId}
+- `frontend/stats.jsx:38` — Топ игроков
+- `frontend/stats.jsx:41` — Поиск по экипировке
+- `frontend/stats.jsx:54` — Предмет
+- `frontend/stats.jsx:56` — Введите название или ID предмета
+- `frontend/stats.jsx:78` — В этом рейтинге предмет не найден
+- `frontend/stats.jsx:84` — Добавить слот
+- `frontend/stats.jsx:84` — Добавить строку
+- `frontend/stats.jsx:86` — Удалить слот ${index + 1}
+- `frontend/stats.jsx:86` — Удалить строку
+- `frontend/stats.jsx:87` — Сбросить
+- `frontend/stats.jsx:93` — Загрузка списка игроков…
+- `frontend/stats.jsx:95` — В загруженном списке игроков такой вещи нет.
+- `frontend/stats.jsx:200` — Мифик+
+- `frontend/stats.jsx:203` — Все боссы
+- `frontend/stats.jsx:203` — Все подземелья
+- `frontend/stats.jsx:206` — Билды по ${mode === 'raid' ? 'боссам' : 'подземельям'}
+- `frontend/stats.jsx:207; frontend/stats.jsx:222` — Популярные билды
+- `frontend/stats.jsx:207; frontend/stats.jsx:245` — Популярный билд
+- `frontend/stats.jsx:216` — Дерево талантов популярного билда
+- `frontend/stats.jsx:220` — Для выбранной комбинации билд не найден.
+- `frontend/stats.jsx:220` — Загрузка дерева талантов…
+- `frontend/stats.jsx:228` — Загрузка популярных билдов…
+- `frontend/stats.jsx:231` — Популярные билды: ${modeLabel}
+- `frontend/stats.jsx:245` — Вариант ${index + 1}
+- `frontend/stats.jsx:286` — Для этой комбинации популярных билдов пока нет.
+- `frontend/stats.jsx:316` — Режим статистики лекаря
+- `frontend/stats.jsx:342` — Нет данных по выбранной комбинации.
+- `frontend/stats.jsx:342` — Сервер статистики временно недоступен.
+- `frontend/stats.jsx:355` — Разделы статистики
+- `frontend/stats.jsx:356` — Таланты и статы
+- `frontend/stats.jsx:357` — Экипировка
+- `frontend/stats.jsx:358` — Чарки
+- `frontend/stats.jsx:359` — Игроки
+- `frontend/wow-talent-tree/js/main.js:269` — <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Скопировано!
+- `frontend/wow-talent-tree/js/main.js:289` — <p style="margin-bottom:8px;">Строка талантов не указана.</p>
+- `frontend/wow-talent-tree/js/main.js:289` — Строка талантов не указана.
+- `frontend/wow-talent-tree/js/main.js:290` — <p style="font-size:13px;color:#3a3a5a;">Используйте параметры URL:</p>
+- `frontend/wow-talent-tree/js/main.js:290` — Используйте параметры URL:

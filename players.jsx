@@ -67,7 +67,7 @@ function PlayerRow({player, rank, classColor, expanded, onToggle}){
       {expanded && (
         <div className="pl-drawer">
           <div className="pl-drawer-head">
-            <a className="pl-log" href={player.log_url} target="_blank" rel="noopener">Открыть лог на WarcraftLogs ↗</a>
+            <a className="pl-log" href={player.log_url} target="_blank" rel="noopener">{window.tr('sections.openLog','Открыть лог на WarcraftLogs ↗')}</a>
             <span className="pl-meta">{player.region} · {player.server}</span>
           </div>
 
@@ -100,18 +100,19 @@ function PlayerRow({player, rank, classColor, expanded, onToggle}){
 function PlayerStats({player}){
   const st = player.stats;
   if(!st) return null;
-  const fmt = v => v != null ? Math.round(v).toLocaleString('ru-RU') : null;
+  const numberLocale = window.FS_I18N.locale === 'es' ? 'es-ES' : window.FS_I18N.locale === 'en' ? 'en-US' : 'ru-RU';
+  const fmt = v => v != null ? Math.round(v).toLocaleString(numberLocale) : null;
   const parts = [];
-  if(st.crit        != null) parts.push(`Крит: ${fmt(st.crit)}`);
-  if(st.haste       != null) parts.push(`Скорость: ${fmt(st.haste)}`);
-  if(st.mastery     != null) parts.push(`Искусность: ${fmt(st.mastery)}`);
-  if(st.versatility != null) parts.push(`Универсальность: ${fmt(st.versatility)}`);
+  if(st.crit        != null) parts.push(`${window.tr('stats.crit','Крит')}: ${fmt(st.crit)}`);
+  if(st.haste       != null) parts.push(`${window.tr('stats.haste','Скорость')}: ${fmt(st.haste)}`);
+  if(st.mastery     != null) parts.push(`${window.tr('stats.mastery','Искусность')}: ${fmt(st.mastery)}`);
+  if(st.versatility != null) parts.push(`${window.tr('stats.versatility','Универсальность')}: ${fmt(st.versatility)}`);
   if(!parts.length) return null;
   const total = (st.crit||0) + (st.haste||0) + (st.mastery||0) + (st.versatility||0);
   return (
     <div className="pl-stats-line" style={{display:'flex', justifyContent:'space-between', alignItems:'center'}}>
       <span>{parts.join(' · ')}</span>
-      <span style={{color:'rgba(255,255,255,0.35)', fontSize:'0.85em', marginLeft:12}}>Σ {Math.round(total).toLocaleString('ru-RU')}</span>
+      <span style={{color:'rgba(255,255,255,0.35)', fontSize:'0.85em', marginLeft:12}}>Σ {Math.round(total).toLocaleString(numberLocale)}</span>
     </div>
   );
 }
@@ -139,14 +140,14 @@ function EquipSlot({slot, item, align='left'}){
     <div className={`equip-slot align-${align}`}>
       <ItemIcon item={item} size={36}/>
       <div className="equip-slot-body">
-        <div className="equip-slot-label">{SLOT_LABELS[slot]}</div>
+        <div className="equip-slot-label">{window.tr(`slots.${slot}`,SLOT_LABELS[slot])}</div>
         <ItemName item={item} small/>
         {item && item.permEnchantName && (
           permSpellId ? (
             <a 
               href={`https://www.wowhead.com/ru/spell=${permSpellId}`}
               className="equip-enchant enchant-link"
-              data-wowhead={`spell=${permSpellId}`}
+              data-wowhead={`spell=${permSpellId}&domain=${window.FS_I18N.domain()}`}
               data-wh-rename-link="false"
               title={item.permEnchantName}
             >
@@ -161,7 +162,7 @@ function EquipSlot({slot, item, align='left'}){
             <a 
               href={`https://www.wowhead.com/ru/spell=${tempSpellId}`}
               className="equip-enchant enchant-link"
-              data-wowhead={`spell=${tempSpellId}`}
+              data-wowhead={`spell=${tempSpellId}&domain=${window.FS_I18N.domain()}`}
               data-wh-rename-link="false"
               title={item.tempEnchantName}
             >
@@ -184,9 +185,9 @@ function PlayersList({players, classColor}){
     <div className="players-list">
       <div className="pl-head">
         <span className="pl-h-rank">#</span>
-        <span className="pl-h-name">Имя</span>
-        <span className="pl-h-server">Сервер</span>
-        <span className="pl-h-score">Результат</span>
+        <span className="pl-h-name">{window.tr('sections.playerName','Имя')}</span>
+        <span className="pl-h-server">{window.tr('sections.server','Сервер')}</span>
+        <span className="pl-h-score">{window.tr('sections.rankingsResult','Результат')}</span>
         <span/>
       </div>
       {visible.map((p,i)=>(
@@ -196,7 +197,7 @@ function PlayersList({players, classColor}){
       ))}
       {limit < players.length && (
         <button className="pl-more" onClick={()=>setLimit(limit+25)}>
-          Показать ещё ({players.length - limit})
+          {window.tr('sections.showMore','Показать ещё ({{count}})',{count:players.length-limit})}
         </button>
       )}
     </div>

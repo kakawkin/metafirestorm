@@ -9,7 +9,8 @@ var TalentTooltip = (function () {
   var tooltipCache = {};
   var currentSpellId = null;
   var WOWHEAD_TOOLTIP_API = 'https://nether.wowhead.com/tooltip/spell/';
-  var LOCALE = 8; // Will be auto-detected or set manually
+  var language = new URLSearchParams(location.search).get('lang') || 'ru';
+  var LOCALE = language === 'en' ? 0 : language === 'es' ? 6 : 8;
 
   function init() {
     tooltipEl = document.getElementById('tooltip');
@@ -19,9 +20,6 @@ var TalentTooltip = (function () {
       tooltipEl.className = 'wh-tooltip';
       document.body.appendChild(tooltipEl);
     }
-
-    // Detect correct locale for Russian
-    detectLocale();
 
     // Mouse events
     document.addEventListener('mouseover', onMouseOver, true);
@@ -53,45 +51,6 @@ var TalentTooltip = (function () {
     }, { passive: false });
 
     console.log('[Tooltip] Initialized');
-  }
-
-  function detectLocale() {
-    // Try locale 8 first, check if it returns Russian
-    fetch(WOWHEAD_TOOLTIP_API + '445465?dataEnv=1&locale=8')
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (d.tooltip && /[\u0400-\u04FF]/.test(d.tooltip)) {
-          LOCALE = 8;
-          console.log('[Tooltip] Locale 8 = Russian ✓');
-        } else {
-          // Try other locales
-          tryLocales([7, 9, 10, 11, 12, 13, 14, 15, 6, 5, 4, 3, 2, 1]);
-        }
-      })
-      .catch(function () {
-        LOCALE = 8;
-      });
-  }
-
-  function tryLocales(list) {
-    if (list.length === 0) {
-      console.log('[Tooltip] Could not find Russian locale, using 8');
-      return;
-    }
-    var loc = list[0];
-    fetch(WOWHEAD_TOOLTIP_API + '445465?dataEnv=1&locale=' + loc)
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (d.tooltip && /[\u0400-\u04FF]/.test(d.tooltip)) {
-          LOCALE = loc;
-          console.log('[Tooltip] Found Russian at locale=' + loc);
-        } else {
-          tryLocales(list.slice(1));
-        }
-      })
-      .catch(function () {
-        tryLocales(list.slice(1));
-      });
   }
 
   function onMouseOver(e) {

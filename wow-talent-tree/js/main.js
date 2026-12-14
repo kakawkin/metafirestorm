@@ -4,6 +4,17 @@
 
 (function () {
 
+  var language = new URLSearchParams(location.search).get('lang') || 'ru';
+  var treeLabels = {
+    ru: { copy: 'Копировать билд', copied: 'Скопировано!', missing: 'Строка талантов не указана.', params: 'Используйте параметры URL:' },
+    en: { copy: 'Copy build', copied: 'Copied!', missing: 'No talent string was provided.', params: 'Use the URL parameters:' },
+    es: { copy: 'Copiar configuración', copied: '¡Copiado!', missing: 'No se ha indicado una cadena de talentos.', params: 'Usa los parámetros de la URL:' }
+  };
+  if (!treeLabels[language]) language = 'en';
+  document.documentElement.lang = language;
+
+  function treeText(key) { return treeLabels[language][key]; }
+
   var talentData = null;
   var currentResult = null;
   var currentMode = null;
@@ -233,6 +244,7 @@
   function initCopyButton() {
     var btn = document.getElementById('copyBtn');
     if (!btn) return;
+    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M3 11V3C3 2.44772 3.44772 2 4 2H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> ' + treeText('copy');
 
     btn.addEventListener('click', function () {
       if (!currentString) return;
@@ -266,7 +278,7 @@
   function showCopied(btn) {
     var orig = btn.innerHTML;
     btn.classList.add('copied');
-    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Скопировано!';
+    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> ' + treeText('copied');
     setTimeout(function () {
       btn.classList.remove('copied');
       btn.innerHTML = orig;
@@ -286,8 +298,8 @@
   function showEmpty() {
     var container = document.getElementById('treesContainer');
     container.innerHTML = '<div style="text-align:center;color:#4a4a6a;padding:60px 20px;font-size:15px;">' +
-      '<p style="margin-bottom:8px;">Строка талантов не указана.</p>' +
-      '<p style="font-size:13px;color:#3a3a5a;">Используйте параметры URL:</p>' +
+      '<p style="margin-bottom:8px;">' + treeText('missing') + '</p>' +
+      '<p style="font-size:13px;color:#3a3a5a;">' + treeText('params') + '</p>' +
       '<code style="display:block;margin-top:12px;padding:10px;background:#13132a;border-radius:6px;color:#8888aa;font-size:12px;word-break:break-all;">' +
       '?all=EXPORT_STRING<br>?class=EXPORT_STRING<br>?hero=EXPORT_STRING<br>?spec=EXPORT_STRING' +
       '</code></div>';

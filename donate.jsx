@@ -26,12 +26,12 @@ function DonateModal({isOpen, onClose}) {
     <div className="donate-overlay" onClick={onClose}>
       <div className="donate-modal" onClick={(e) => e.stopPropagation()}>
         <div className="donate-header">
-          <h2 className="donate-title">💰 Поддержать проект</h2>
+          <h2 className="donate-title">{window.tr('site.supportProject','💰 Поддержать проект')}</h2>
           <button className="donate-close" onClick={onClose}>✕</button>
         </div>
 
         <p className="donate-hint">
-          Поддержка помогает оплачивать сервер, обновление логов и развитие портала ❤️
+          {window.tr('messages.donateHint','Поддержка помогает оплачивать сервер, обновление логов и развитие портала ❤️')}
         </p>
 
         <div className="donate-platforms">
@@ -51,7 +51,7 @@ function DonateModal({isOpen, onClose}) {
 
         <div className="donate-footer">
           <p className="donate-footer-text">
-            Любая сумма помогает! Не обязательно жертвовать много 😊
+            {window.tr('messages.donateFooter','Любая сумма помогает! Не обязательно жертвовать много 😊')}
           </p>
         </div>
       </div>
